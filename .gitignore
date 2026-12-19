@@ -424,3 +424,21 @@ FodyWeavers.xsd
 
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
+
+# ---- Akamsi ----
+# Local game data, saves and test output
+/userdata/
+*.db
+*.db-shm
+*.db-wal
+# Rust build output (native kernels)
+native/**/target/
+# Installer and publish output (build with deployment/build-installers.sh)
+/artifacts/
+/dist/
+# Local tooling history
+GptImageFlare_History.json
+# Never commit keys
+*testkey*.txt
+*ApiKey*.txt
+.env

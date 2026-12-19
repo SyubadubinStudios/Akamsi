@@ -1,0 +1,11 @@
+Akamsi: Anak Kampung Sini
+
+Dibuat oleh Ariana Mischa Fadhila dari Syubadubin Studios
+Created by Ariana Mischa Fadhila of Syubadubin Studios
+
+Game Designer: Raihanna Feyza Jasmine
+
+Third-party: raylib and Raylib-cs (zlib), LiteNetLib (MIT), BepuPhysics2 (Apache-2.0), Roslyn (MIT),
+Microsoft.Data.Sqlite (MIT), Anthropic C# SDK (MIT),
+Anton, Plus Jakarta Sans and IBM Plex Mono fonts (SIL OFL 1.1), OpenStreetMap data (ODbL, (c) OpenStreetMap
+contributors), SRTM elevation (NASA, public domain). See assets/geo/ATTRIBUTION.md and assets/fonts/OFL-*.txt.

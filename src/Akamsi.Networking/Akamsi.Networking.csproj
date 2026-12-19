@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>UDP game networking on LiteNetLib: compact binary protocol, authoritative server loop, client prediction/reconciliation and snapshot interpolation.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Akamsi.Engine\Akamsi.Engine.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="LiteNetLib" />
+  </ItemGroup>
+</Project>

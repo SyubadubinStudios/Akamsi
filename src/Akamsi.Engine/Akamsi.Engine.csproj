@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Akamsi engine layer: components, scene/prefab format, terrain, environment, collision and character motor (renderer-agnostic).</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Akamsi.Core\Akamsi.Core.csproj" />
+    <ProjectReference Include="..\Akamsi.ECS\Akamsi.ECS.csproj" />
+    <ProjectReference Include="..\Akamsi.Native\Akamsi.Native.csproj" />
+  </ItemGroup>
+</Project>

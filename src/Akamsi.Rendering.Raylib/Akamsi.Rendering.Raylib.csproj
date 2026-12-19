@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>raylib renderer for Akamsi: procedural smooth meshes, stylized semi-realistic shading, instancing, procedural character rig, sky/weather and post-processing.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Akamsi.Engine\Akamsi.Engine.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Raylib-cs" />
+  </ItemGroup>
+</Project>

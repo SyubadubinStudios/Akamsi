@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Shared client layer: GameView (input, camera, world rendering, HUD, dialogue, online sync) used by the Player app and by Studio playtests.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Akamsi.Gameplay\Akamsi.Gameplay.csproj" />
+    <ProjectReference Include="..\Akamsi.Rendering.Raylib\Akamsi.Rendering.Raylib.csproj" />
+    <ProjectReference Include="..\Akamsi.UI\Akamsi.UI.csproj" />
+    <ProjectReference Include="..\Akamsi.Networking\Akamsi.Networking.csproj" />
+  </ItemGroup>
+</Project>

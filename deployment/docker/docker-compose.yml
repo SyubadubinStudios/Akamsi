@@ -1,0 +1,15 @@
+# Local stack: platform API on :8080 and one Kampung Chaos server on udp/27015.
+# AKAMSI_SERVER_KEY=... AKAMSI_MODERATORS=YourName docker compose -f deployment/docker/docker-compose.yml up --build
+services:
+  platform:
+    build: { context: ../.., dockerfile: deployment/docker/Dockerfile.platform }
+    ports: ["8080:8080"]
+    environment:
+      AKAMSI_SERVER_KEY: ${AKAMSI_SERVER_KEY:?set AKAMSI_SERVER_KEY}
+      AKAMSI_MODERATORS: ${AKAMSI_MODERATORS:-}
+    volumes: ["platform-data:/data"]
+  kampung-chaos:
+    build: { context: ../.., dockerfile: deployment/docker/Dockerfile.server }
+    ports: ["27015:27015/udp"]
+volumes:
+  platform-data:

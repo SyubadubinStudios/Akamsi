@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Real-world geodata for Akamsi: OpenStreetMap import (Overpass), SRTM elevation (OpenTopoData), runtime Google Maps Platform services (Places, Elevation, Static Maps, Weather), Open-Meteo weather fallback, MapTiler/OpenFreeMap TileJSON, and prayer-time calculation.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Akamsi.Engine\Akamsi.Engine.csproj" />
+  </ItemGroup>
+</Project>

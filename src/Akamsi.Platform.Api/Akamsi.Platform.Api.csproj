@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <AssemblyName>AkamsiPlatform</AssemblyName>
+    <Description>Akamsi platform services: accounts, creator publishing with moderation, discovery, server-authoritative wallet and store, leaderboards, offline sync and the social hub (SignalR).</Description>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Akamsi.Offline\Akamsi.Offline.csproj" />
+    <ProjectReference Include="..\Akamsi.Scripting\Akamsi.Scripting.csproj" />
+    <ProjectReference Include="..\Akamsi.Engine\Akamsi.Engine.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" />
+  </ItemGroup>
+</Project>

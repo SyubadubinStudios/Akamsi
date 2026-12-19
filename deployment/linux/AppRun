@@ -1,0 +1,8 @@
+#!/bin/sh
+# AppImage entry point: "Akamsi.AppImage" starts the Player; "Akamsi.AppImage studio" starts Studio.
+HERE="$(dirname "$(readlink -f "$0")")"
+case "$1" in
+  studio) shift; exec "$HERE/usr/lib/akamsi/AkamsiStudio" "$@" ;;
+  server) shift; exec "$HERE/usr/lib/akamsi/AkamsiServer" "$@" ;;
+  *) exec "$HERE/usr/lib/akamsi/Akamsi" "$@" ;;
+esac

@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Akamsi AI: behavior trees, utility scoring, perception, grid pathfinding/flow fields, NPC schedules, companions and AI players, AI LOD.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Akamsi.Engine\Akamsi.Engine.csproj" />
+  </ItemGroup>
+</Project>

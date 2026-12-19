@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Akamsi
+GenericName=Anak Kampung Sini
+Comment=Indonesian 3D games with AI friends, offline or online
+Comment[id]=Game 3D Indonesia bersama teman AI, offline atau online
+Exec=Akamsi
+Icon=akamsi
+Terminal=false
+Categories=Game;

@@ -1,0 +1,173 @@
+using System.Numerics;
+using Akamsi.Core;
+using Akamsi.Engine.Scene;
+using Raylib_cs;
+
+namespace Akamsi.Rendering;
+
+public enum QualityLevel { Low, Medium, High }
+
+/// <summary>Owns GPU resources: shaders, Blender-crafted prefab meshes, sculpted character rig meshes, and unit primitives.</summary>
+public sealed unsafe class RenderAssets : IDisposable
+{
+    public Shader Lit;           // per-object
+    public Shader LitInstanced;  // instanced
+    public Shader Sky;           // procedural Rayleigh/Mie sky, sun, volumetric-style clouds, moon & stars
+    public Shader PostFx;
+    public Texture2D WhiteTex;   // 1x1 white quad texture for full-screen shader passes
+    public Material LitMaterial;
+    public Material InstancedMaterial;
+    public Mesh[] PrefabMeshes = [];
+    public float[] PrefabRadius = [];
+    public readonly Dictionary<string, Mesh> CharMeshes = new(StringComparer.Ordinal);
+    public Mesh UnitSphere, UnitCapsule, UnitCapsuleLong, UnitRoundBox, UnitCylinder, UnitCone, UnitDisc;
+    public readonly ShaderLocs Locs;
+    public readonly ShaderLocs InstLocs;
+    public readonly SkyShaderLocs SkyLocs;
+    public int PostResLoc, PostVignetteLoc, PostWarmthLoc, PostSatLoc;
+    public QualityLevel Quality { get; }
+
+    public sealed class SkyShaderLocs
+    {
+        public int CamFwd, CamRight, CamUp, Aspect, TanHalfFov, Time;
+        public int SunVec, MoonVec, SkyTop, SkyHorizon, SunColor, Daylight, Rain, Desert, Quality;
+    }
+
+    public sealed class ShaderLocs
+    {
+        public int ViewPos, SunDir, SunColor, SkyAmbient, GroundAmbient, FogColor, FogDensity, Time, EmissiveBoost, SpotPos, SpotDir, SpotOn, Alpha, Wind;
+        public readonly int[] PointPos = new int[8];
+        public readonly int[] PointCol = new int[8];
+    }
+
+    public RenderAssets(QualityLevel quality = QualityLevel.High)
+    {
+        Quality = quality;
+        string dir = AkamsiPaths.Asset("shaders");
+        Lit = Raylib.LoadShader(Path.Combine(dir, "stylized.vs"), Path.Combine(dir, "stylized.fs"));
+        LitInstanced = Raylib.LoadShader(Path.Combine(dir, "stylized_instanced.vs"), Path.Combine(dir, "stylized.fs"));
+        Sky = Raylib.LoadShader(null, Path.Combine(dir, "sky.fs"));
+        PostFx = Raylib.LoadShader(null, Path.Combine(dir, "postfx.fs"));
+        var img1x1 = Raylib.GenImageColor(1, 1, Color.White);
+        WhiteTex = Raylib.LoadTextureFromImage(img1x1);
+        Raylib.UnloadImage(img1x1);
+        Lit.Locs[(int)ShaderLocationIndex.MatrixModel] = Raylib.GetShaderLocation(Lit, "matModel");
+        Lit.Locs[(int)ShaderLocationIndex.MatrixNormal] = Raylib.GetShaderLocation(Lit, "matNormal");
+        LitInstanced.Locs[(int)ShaderLocationIndex.MatrixMvp] = Raylib.GetShaderLocation(LitInstanced, "mvp");
+        LitInstanced.Locs[(int)ShaderLocationIndex.MatrixModel] = Raylib.GetShaderLocationAttrib(LitInstanced, "instanceTransform");
+        Locs = Resolve(Lit);
+        InstLocs = Resolve(LitInstanced);
+        SkyLocs = new SkyShaderLocs
+        {
+            CamFwd = Raylib.GetShaderLocation(Sky, "uCamFwd"),
+            CamRight = Raylib.GetShaderLocation(Sky, "uCamRight"),
+            CamUp = Raylib.GetShaderLocation(Sky, "uCamUp"),
+            Aspect = Raylib.GetShaderLocation(Sky, "uAspect"),
+            TanHalfFov = Raylib.GetShaderLocation(Sky, "uTanHalfFov"),
+            Time = Raylib.GetShaderLocation(Sky, "uTime"),
+            SunVec = Raylib.GetShaderLocation(Sky, "uSunVec"),
+            MoonVec = Raylib.GetShaderLocation(Sky, "uMoonVec"),
+            SkyTop = Raylib.GetShaderLocation(Sky, "uSkyTop"),
+            SkyHorizon = Raylib.GetShaderLocation(Sky, "uSkyHorizon"),
+            SunColor = Raylib.GetShaderLocation(Sky, "uSunColor"),
+            Daylight = Raylib.GetShaderLocation(Sky, "uDaylight"),
+            Rain = Raylib.GetShaderLocation(Sky, "uRain"),
+            Desert = Raylib.GetShaderLocation(Sky, "uDesert"),
+            Quality = Raylib.GetShaderLocation(Sky, "uQuality"),
+        };
+        PostResLoc = Raylib.GetShaderLocation(PostFx, "uResolution");
+        PostVignetteLoc = Raylib.GetShaderLocation(PostFx, "uVignette");
+        PostWarmthLoc = Raylib.GetShaderLocation(PostFx, "uWarmth");
+        PostSatLoc = Raylib.GetShaderLocation(PostFx, "uSaturation");
+
+        LitMaterial = Raylib.LoadMaterialDefault();
+        LitMaterial.Shader = Lit;
+        InstancedMaterial = Raylib.LoadMaterialDefault();
+        InstancedMaterial.Shader = LitInstanced;
+
+        int detail = quality == QualityLevel.Low ? 0 : 1;
+        var mb = new MeshBuilder();
+        var prefabs = PrefabCatalog.All;
+        PrefabMeshes = new Mesh[prefabs.Count];
+        PrefabRadius = new float[prefabs.Count];
+        string prefabModelDir = AkamsiPaths.Asset("models", "prefabs");
+        int loadedBlenderPrefabs = 0;
+
+        for (int i = 0; i < prefabs.Count; i++)
+        {
+            string meshPath = Path.Combine(prefabModelDir, $"{prefabs[i].Id}.akmesh");
+            if (AkMeshLoader.TryLoad(meshPath, out var loadedMesh, out float loadedRadius))
+            {
+                PrefabMeshes[i] = loadedMesh;
+                PrefabRadius[i] = loadedRadius;
+                loadedBlenderPrefabs++;
+                continue;
+            }
+            mb.Clear();
+            foreach (var part in prefabs[i].Parts) mb.AddPart(part, detail);
+            float r = 0.5f;
+            foreach (var p in mb.Positions) r = MathF.Max(r, p.Length());
+            PrefabRadius[i] = r;
+            PrefabMeshes[i] = mb.Upload();
+        }
+
+        // Load Blender-sculpted character rig meshes
+        string charModelDir = AkamsiPaths.Asset("models", "characters");
+        if (Directory.Exists(charModelDir))
+        {
+            foreach (string file in Directory.EnumerateFiles(charModelDir, "*.akmesh"))
+            {
+                string key = Path.GetFileNameWithoutExtension(file);
+                if (AkMeshLoader.TryLoad(file, out var cm, out _))
+                    CharMeshes[key] = cm;
+            }
+        }
+
+        UnitSphere = Build(b => { b.SetPart(Matrix4x4.Identity, Vector3.One, 0, 0.6f); b.Sphere(detail >= 1 ? 12 : 7, detail >= 1 ? 16 : 10); });
+        UnitCapsule = Build(b => { b.SetPart(Matrix4x4.Identity, Vector3.One, 0, 0.6f); b.CapsuleUnit(2.2f, detail >= 1 ? 14 : 8); });
+        UnitCapsuleLong = Build(b => { b.SetPart(Matrix4x4.Identity, Vector3.One, 0, 0.6f); b.CapsuleUnit(4f, detail >= 1 ? 12 : 8); });
+        UnitRoundBox = Build(b => { b.SetPart(Matrix4x4.Identity, Vector3.One, 0, 0.6f); b.RoundBox(Vector3.One, 0.22f, 2); });
+        UnitCylinder = Build(b => { b.SetPart(Matrix4x4.Identity, Vector3.One, 0, 0.6f); b.Cylinder(16); });
+        UnitCone = Build(b => { b.SetPart(Matrix4x4.Identity, Vector3.One, 0, 0.6f); b.Cylinder(16, true, 0f); });
+        UnitDisc = Build(b => { b.SetPart(Matrix4x4.Identity, Vector3.One, 0, 0.9f); b.Disc(28); });
+        Log.Info("Render", $"Loaded {loadedBlenderPrefabs}/{prefabs.Count} Blender prefab meshes and {CharMeshes.Count} character meshes (quality {quality}).");
+    }
+
+    private static Mesh Build(Action<MeshBuilder> build)
+    {
+        var b = new MeshBuilder();
+        build(b);
+        return b.Upload();
+    }
+
+    private static ShaderLocs Resolve(Shader s)
+    {
+        var l = new ShaderLocs
+        {
+            ViewPos = Raylib.GetShaderLocation(s, "uViewPos"), SunDir = Raylib.GetShaderLocation(s, "uSunDir"), SunColor = Raylib.GetShaderLocation(s, "uSunColor"),
+            SkyAmbient = Raylib.GetShaderLocation(s, "uSkyAmbient"), GroundAmbient = Raylib.GetShaderLocation(s, "uGroundAmbient"),
+            FogColor = Raylib.GetShaderLocation(s, "uFogColor"), FogDensity = Raylib.GetShaderLocation(s, "uFogDensity"), Time = Raylib.GetShaderLocation(s, "uTime"),
+            EmissiveBoost = Raylib.GetShaderLocation(s, "uEmissiveBoost"), SpotPos = Raylib.GetShaderLocation(s, "uSpotPos"), SpotDir = Raylib.GetShaderLocation(s, "uSpotDir"),
+            SpotOn = Raylib.GetShaderLocation(s, "uSpotOn"), Alpha = Raylib.GetShaderLocation(s, "uAlpha"), Wind = Raylib.GetShaderLocation(s, "uWind"),
+        };
+        for (int i = 0; i < 8; i++)
+        {
+            l.PointPos[i] = Raylib.GetShaderLocation(s, $"uPointPos[{i}]");
+            l.PointCol[i] = Raylib.GetShaderLocation(s, $"uPointCol[{i}]");
+        }
+        return l;
+    }
+
+    public void Dispose()
+    {
+        foreach (var m in PrefabMeshes) Raylib.UnloadMesh(m);
+        foreach (var m in CharMeshes.Values) Raylib.UnloadMesh(m);
+        CharMeshes.Clear();
+        foreach (var m in new[] { UnitSphere, UnitCapsule, UnitCapsuleLong, UnitRoundBox, UnitCylinder, UnitCone, UnitDisc }) Raylib.UnloadMesh(m);
+        Raylib.UnloadTexture(WhiteTex);
+        Raylib.UnloadShader(Lit);
+        Raylib.UnloadShader(LitInstanced);
+        Raylib.UnloadShader(Sky);
+        Raylib.UnloadShader(PostFx);
+    }
+}

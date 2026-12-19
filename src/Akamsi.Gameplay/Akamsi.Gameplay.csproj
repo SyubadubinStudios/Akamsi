@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Akamsi game session framework: scene loading into ECS, players, AI companions/NPCs, quests, dialogue, interactions, physics props, the safe script host and offline saves. Renderer-independent (used by Player, Studio playtest and the dedicated server).</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Akamsi.Engine\Akamsi.Engine.csproj" />
+    <ProjectReference Include="..\Akamsi.AI\Akamsi.AI.csproj" />
+    <ProjectReference Include="..\Akamsi.AI.Llm\Akamsi.AI.Llm.csproj" />
+    <ProjectReference Include="..\Akamsi.Physics\Akamsi.Physics.csproj" />
+    <ProjectReference Include="..\Akamsi.Scripting\Akamsi.Scripting.csproj" />
+    <ProjectReference Include="..\Akamsi.Offline\Akamsi.Offline.csproj" />
+  </ItemGroup>
+</Project>

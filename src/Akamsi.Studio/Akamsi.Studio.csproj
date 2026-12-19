@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>AkamsiStudio</AssemblyName>
+    <ApplicationIcon Condition="Exists('..\..\assets\branding\akamsi.ico')">..\..\assets\branding\akamsi.ico</ApplicationIcon>
+    <Description>Akamsi Studio: world builder (hierarchy, prefab palette, inspector, 3D viewport, path painting, environment), C# script editor with live sandbox diagnostics, playtest, and Build with Prompt (multi-provider LLM with image/document attachments).</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Akamsi.Client\Akamsi.Client.csproj" />
+    <ProjectReference Include="..\..\games\Akamsi.Games\Akamsi.Games.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,25 @@
+<Project>
+  <!--
+    Akamsi — Anak Kampung Sini
+    Dibuat oleh Ariana Mischa Fadhila dari Syubadubin Studios
+    Created by Ariana Mischa Fadhila of Syubadubin Studios
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <TieredPGO>true</TieredPGO>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <Authors>Ariana Mischa Fadhila</Authors>
+    <Company>Syubadubin Studios</Company>
+    <Product>Akamsi</Product>
+    <Copyright>Copyright © 2026 Ariana Mischa Fadhila — Syubadubin Studios</Copyright>
+    <Version>0.1.0</Version>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <NoWarn>$(NoWarn);CS1591;NU1902;NU1903</NoWarn>
+    <AkamsiRoot>$(MSBuildThisFileDirectory)</AkamsiRoot>
+  </PropertyGroup>
+</Project>

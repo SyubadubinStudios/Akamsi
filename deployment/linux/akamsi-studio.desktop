@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Akamsi Studio
+Comment=Build Akamsi worlds, scripts and stories, with Build with Prompt
+Comment[id]=Bangun dunia, skrip, dan cerita Akamsi, dengan Bangun dengan Prompt
+Exec=AkamsiStudio
+Icon=akamsi
+Terminal=false
+Categories=Development;Game;

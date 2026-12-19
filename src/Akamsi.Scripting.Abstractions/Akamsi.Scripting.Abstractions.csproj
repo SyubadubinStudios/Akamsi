@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>The public, capability-based C# scripting API creators program against (GameBehaviour, Dialogue, Quest, Npc, World).</Description>
+    <RootNamespace>Akamsi.Scripting</RootNamespace>
+    <IsAotCompatible>true</IsAotCompatible>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+</Project>

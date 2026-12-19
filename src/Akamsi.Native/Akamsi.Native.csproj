@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Managed bindings for the Rust akamsi-native kernels with bit-compatible C# fallbacks.</Description>
+    <IsAotCompatible>true</IsAotCompatible>
+    <AkamsiNativeDir>$(AkamsiRoot)native\akamsi-native\</AkamsiNativeDir>
+  </PropertyGroup>
+
+  <!-- The library name follows the target RID when publishing (win-x64, linux-x64, osx-arm64 …), else the host OS. -->
+  <PropertyGroup>
+    <_AkamsiTarget>$(RuntimeIdentifier)</_AkamsiTarget>
+    <_AkamsiTarget Condition="'$(_AkamsiTarget)' == '' And $([MSBuild]::IsOSPlatform('Windows'))">win-x64</_AkamsiTarget>
+    <_AkamsiTarget Condition="'$(_AkamsiTarget)' == '' And $([MSBuild]::IsOSPlatform('Linux'))">linux-x64</_AkamsiTarget>
+    <_AkamsiTarget Condition="'$(_AkamsiTarget)' == '' And $([MSBuild]::IsOSPlatform('OSX'))">osx-arm64</_AkamsiTarget>
+    <AkamsiNativeLib Condition="$(_AkamsiTarget.StartsWith('win'))">akamsi_native.dll</AkamsiNativeLib>
+    <AkamsiNativeLib Condition="$(_AkamsiTarget.StartsWith('linux'))">libakamsi_native.so</AkamsiNativeLib>
+    <AkamsiNativeLib Condition="$(_AkamsiTarget.StartsWith('osx'))">libakamsi_native.dylib</AkamsiNativeLib>
+    <AkamsiRustTriple Condition="'$(_AkamsiTarget)' == 'win-x64'">x86_64-pc-windows-msvc</AkamsiRustTriple>
+    <AkamsiRustTriple Condition="'$(_AkamsiTarget)' == 'win-arm64'">aarch64-pc-windows-msvc</AkamsiRustTriple>
+    <AkamsiRustTriple Condition="'$(_AkamsiTarget)' == 'linux-x64'">x86_64-unknown-linux-gnu</AkamsiRustTriple>
+    <AkamsiRustTriple Condition="'$(_AkamsiTarget)' == 'linux-arm64'">aarch64-unknown-linux-gnu</AkamsiRustTriple>
+    <AkamsiRustTriple Condition="'$(_AkamsiTarget)' == 'osx-x64'">x86_64-apple-darwin</AkamsiRustTriple>
+    <AkamsiRustTriple Condition="'$(_AkamsiTarget)' == 'osx-arm64'">aarch64-apple-darwin</AkamsiRustTriple>
+    <!-- a per-target build (cargo build, release profile, per-target triple) wins over the host build -->
+    <AkamsiNativePath Condition="'$(AkamsiRustTriple)' != '' And Exists('$(AkamsiNativeDir)target\$(AkamsiRustTriple)\release\$(AkamsiNativeLib)')">$(AkamsiNativeDir)target\$(AkamsiRustTriple)\release\$(AkamsiNativeLib)</AkamsiNativePath>
+    <AkamsiNativePath Condition="'$(AkamsiNativePath)' == '' And Exists('$(AkamsiNativeDir)target\release\$(AkamsiNativeLib)')">$(AkamsiNativeDir)target\release\$(AkamsiNativeLib)</AkamsiNativePath>
+  </PropertyGroup>
+
+  <!-- Builds the Rust library for the host when cargo is available. Failure is non-fatal: the C# fallback is used. -->
+  <Target Name="BuildAkamsiNative" BeforeTargets="BeforeBuild" Condition="'$(AkamsiSkipNative)' != 'true' And '$(RuntimeIdentifier)' == '' And Exists('$(AkamsiNativeDir)Cargo.toml')">
+    <Exec Command="cargo build --release" WorkingDirectory="$(AkamsiNativeDir)" ContinueOnError="true" StandardOutputImportance="low" />
+  </Target>
+
+  <ItemGroup Condition="'$(AkamsiNativePath)' != ''">
+    <None Include="$(AkamsiNativePath)" Link="$(AkamsiNativeLib)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

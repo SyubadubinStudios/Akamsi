@@ -1,0 +1,14 @@
+# Akamsi dedicated game server (headless, server-authoritative, LiteNetLib UDP).
+# docker build -f deployment/docker/Dockerfile.server -t akamsi-server .
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+COPY . .
+RUN dotnet publish src/Akamsi.Server -c Release -o /out -p:AkamsiSkipNative=true
+
+FROM mcr.microsoft.com/dotnet/runtime:10.0
+WORKDIR /app
+COPY --from=build /out .
+COPY assets ./assets
+EXPOSE 27015/udp
+ENTRYPOINT ["dotnet", "AkamsiServer.dll"]
+CMD ["--game", "kampung-chaos", "--port", "27015"]

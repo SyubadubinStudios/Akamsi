@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Multi-provider LLM layer (Claude via the official Anthropic SDK; OpenAI-compatible endpoints such as DeepSeek, Azure OpenAI and Ollama) with image/document attachments, used by Studio Build-with-Prompt and optional NPC dialogue.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Akamsi.Core\Akamsi.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Anthropic" />
+  </ItemGroup>
+</Project>

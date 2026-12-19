@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Akamsi immediate-mode UI on raylib: theme (Malam/Terpal/Enamel/Blirik/Trayek), widgets, text editing with C# highlighting, route-board cards, toasts and scrolling credits.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Akamsi.Core\Akamsi.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Raylib-cs" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>AkamsiServer</AssemblyName>
+    <ApplicationIcon Condition="Exists('..\..\assets\branding\akamsi.ico')">..\..\assets\branding\akamsi.ico</ApplicationIcon>
+    <Description>Akamsi dedicated game server: headless, server-authoritative simulation of a built-in game or creator scene over UDP (LiteNetLib).</Description>
+    <ServerGarbageCollection>true</ServerGarbageCollection>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Akamsi.Networking\Akamsi.Networking.csproj" />
+    <ProjectReference Include="..\..\games\Akamsi.Games\Akamsi.Games.csproj" />
+  </ItemGroup>
+</Project>

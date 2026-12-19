@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Roslyn-based compiler for creator scripts with an API allowlist analyzer, budget instrumentation and collectible load contexts.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Akamsi.Scripting.Abstractions\Akamsi.Scripting.Abstractions.csproj" />
+    <ProjectReference Include="..\Akamsi.Core\Akamsi.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+  </ItemGroup>
+</Project>

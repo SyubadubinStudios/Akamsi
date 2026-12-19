@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>Akamsi</AssemblyName>
+    <Description>Akamsi Player: launcher (live 3D kampung, route-board game cards), offline play with AI companions/players/NPCs, online play, saves, settings and scrolling credits.</Description>
+    <ApplicationIcon Condition="Exists('..\..\assets\branding\akamsi.ico')">..\..\assets\branding\akamsi.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Akamsi.Client\Akamsi.Client.csproj" />
+    <ProjectReference Include="..\..\games\Akamsi.Games\Akamsi.Games.csproj" />
+  </ItemGroup>
+</Project>

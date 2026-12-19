@@ -1,0 +1,17 @@
+[package]
+name = "akamsi-native"
+version = "0.1.0"
+edition = "2021"
+authors = ["Ariana Mischa Fadhila <Syubadubin Studios>"]
+description = "Akamsi high-performance native kernels (terrain noise, crowd flow fields) exposed through a C ABI."
+license = "MIT"
+
+[lib]
+name = "akamsi_native"
+crate-type = ["cdylib"]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"

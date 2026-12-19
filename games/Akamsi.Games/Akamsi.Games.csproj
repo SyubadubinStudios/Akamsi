@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>The 9 built-in Akamsi games (Kampung Chaos, Malam Jumat, Manasik, Legenda Nusantara, Angkot Racing, Warung Tycoon, Pendekar Jalanan, Penjaga Rimba, Kerajaan Langit), the shared GameKit helpers and the game catalog.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Akamsi.Gameplay\Akamsi.Gameplay.csproj" />
+    <ProjectReference Include="..\..\src\Akamsi.Geo\Akamsi.Geo.csproj" />
+  </ItemGroup>
+</Project>

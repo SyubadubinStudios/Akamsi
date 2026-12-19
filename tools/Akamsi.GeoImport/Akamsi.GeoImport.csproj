@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <Description>Bakes real-world site data (OpenStreetMap + SRTM) into assets/geo/*.geo.json for the Manasik game.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\games\Akamsi.Games\Akamsi.Games.csproj" />
+  </ItemGroup>
+</Project>
