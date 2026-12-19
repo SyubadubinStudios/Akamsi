@@ -18,6 +18,10 @@ public sealed class Ui
     public int Hot, Active, Focus;
     public bool KeyboardCaptured => Focus != 0;
     public bool MouseOverUi;
+    /// <summary>True when the mouse was over UI last frame or so far this frame. Use this for world input
+    /// that is read before the UI is drawn (MouseOverUi alone is still false at that point).</summary>
+    public bool PointerOverUi => MouseOverUi || _overUiLastFrame;
+    private bool _overUiLastFrame;
     public float Time;
     public float Dt;
     /// <summary>Accessibility: shorten or drop decorative motion (set from the player's settings).</summary>
@@ -61,14 +65,17 @@ public sealed class Ui
         Wheel = Raylib.GetMouseWheelMove();
         Hot = _hotThisFrame;
         _hotThisFrame = 0;
+        _overUiLastFrame = MouseOverUi;
         MouseOverUi = false;
         _tooltip = null;
         if (MousePressed && Hot == 0) Focus = 0;
-        if (!MouseDown) Active = 0;
     }
 
     public void End()
     {
+        // Clear the pressed widget only after this frame's widgets ran: a click is "released over the
+        // widget that was pressed", and on the release frame MouseDown is already false.
+        if (!MouseDown) Active = 0;
         if (_tooltip is not null)
         {
             var m = Theme.Measure(Theme.Body, _tooltip, 15);

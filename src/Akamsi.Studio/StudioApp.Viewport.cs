@@ -15,7 +15,7 @@ public sealed partial class StudioApp
     private Vector3? _pathStart;
     private Vector3? _groundHit;
 
-    private bool MouseInViewport => Raylib.CheckCollisionPointRec(_ui.Mouse, _viewRect) && !_ui.MouseOverUi;
+    private bool MouseInViewport => Raylib.CheckCollisionPointRec(_ui.Mouse, _viewRect) && !_ui.PointerOverUi;
 
     private void UpdateViewport(float dt)
     {

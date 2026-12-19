@@ -93,7 +93,7 @@ public sealed class GameView : IDisposable
         i.Sprint |= Raylib.IsKeyDown(KeyboardKey.LeftShift);
         i.Jump |= Raylib.IsKeyPressed(KeyboardKey.Space);
         i.Interact |= Raylib.IsKeyPressed(KeyboardKey.E) || Raylib.IsKeyPressed(KeyboardKey.Enter);
-        i.Primary |= Raylib.IsMouseButtonDown(MouseButton.Left) && !ui.MouseOverUi && !Session.Dialogue.Open;
+        i.Primary |= Raylib.IsMouseButtonDown(MouseButton.Left) && !ui.PointerOverUi && !Session.Dialogue.Open;
         i.Secondary = Raylib.IsKeyDown(KeyboardKey.Q);
         if (!Session.Dialogue.Open)
         {
@@ -109,7 +109,7 @@ public sealed class GameView : IDisposable
         if (Raylib.IsKeyPressed(KeyboardKey.V)) i.EmoteRequest = Emotes.Think;
 
         // Camera: right-drag (or middle-drag) to orbit, wheel to zoom, F for first person
-        if ((Raylib.IsMouseButtonPressed(MouseButton.Right) || Raylib.IsMouseButtonPressed(MouseButton.Middle)) && !ui.MouseOverUi) _orbiting = true;
+        if ((Raylib.IsMouseButtonPressed(MouseButton.Right) || Raylib.IsMouseButtonPressed(MouseButton.Middle)) && !ui.PointerOverUi) _orbiting = true;
         if (!Raylib.IsMouseButtonDown(MouseButton.Right) && !Raylib.IsMouseButtonDown(MouseButton.Middle)) _orbiting = false;
         if (_orbiting)
         {
@@ -117,7 +117,7 @@ public sealed class GameView : IDisposable
             Camera.Rotate(-d.X * MouseSensitivity, d.Y * MouseSensitivity * 0.8f);
         }
         if (Raylib.IsKeyDown(KeyboardKey.Q) && !Session.Dialogue.Open) Camera.Rotate(1.6f * Raylib.GetFrameTime(), 0);
-        if (!ui.MouseOverUi && ui.Wheel != 0) Camera.Zoom(ui.Wheel * 1.2f);
+        if (!ui.PointerOverUi && ui.Wheel != 0) Camera.Zoom(ui.Wheel * 1.2f);
         if (Raylib.IsKeyPressed(KeyboardKey.F)) Camera.Mode = Camera.Mode == CameraMode.ThirdPerson ? CameraMode.FirstPerson : CameraMode.ThirdPerson;
         if (Raylib.IsKeyPressed(KeyboardKey.F3)) ShowDebug = !ShowDebug;
         return i;
