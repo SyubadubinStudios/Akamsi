@@ -78,11 +78,20 @@ public sealed class KerajaanLangitMode : IGameMode
         d.Put("lahan_bangun", 0, 14, MathF.PI, 1.15f, T("Lahan Gerbang Angin", "Wind Gate Plot")).Prop("place", "gerbang").Prop("interact", "Use");
         foreach (var (key, c, nid, _) in Islands)
         {
-            d.Road(0, -10, c.X, c.Z, 4.2f, "plaza");
+            Vector3 roadEnd = Vector3.Lerp(new Vector3(0, 0, -10), c, 0.80f);
+            if (key == "utara")
+            {
+                d.Road(0, -10, 0, 9.5f, 4.2f, "plaza");
+                d.Road(0, 18.5f, 0, 34.5f, 4.2f, "plaza");
+            }
+            else
+            {
+                d.Road(0, -10, roadEnd.X, roadEnd.Z, 4.2f, "plaza");
+            }
             // Glowing celestial crystal pillars lining the sky-island causeways!
             Vector3 mid1 = Vector3.Lerp(new Vector3(0, 0, -10), c, 0.48f);
             Vector3 mid2 = Vector3.Lerp(new Vector3(0, 0, -10), c, 0.68f);
-            Vector3 perp = Vector3.Normalize(new Vector3(-(c.Z + 10), 0, c.X)) * 3.2f;
+            Vector3 perp = Vector3.Normalize(new Vector3(-(c.Z + 10), 0, c.X)) * 3.4f;
             d.Put("lentera_langit", mid1.X + perp.X, mid1.Z + perp.Z);
             d.Put("lentera_langit", mid1.X - perp.X, mid1.Z - perp.Z);
             d.Put("lentera_langit", mid2.X + perp.X, mid2.Z + perp.Z);
@@ -91,29 +100,29 @@ public sealed class KerajaanLangitMode : IGameMode
             d.Put("bunga_kampung", c.X + 2.6f, c.Z + 1.8f);
             for (int i = 0; i < 4; i++)
             {
-                float a = i / 4f * MathF.Tau + 0.4f;
+                float a = i / 4f * MathF.Tau + MathF.PI * 0.25f;
                 d.Put("lahan_bangun", c.X + MathF.Cos(a) * 9, c.Z + MathF.Sin(a) * 9, a, 1f, T("Lahan Kosong", "Empty Plot")).Prop("plot", key).Prop("interact", "Use");
             }
-            // Lush island-edge greenery & wildflower tufts safely on each plateau!
+            // Lush island-edge greenery & wildflower tufts safely on each plateau (never on bridges!)
             for (int i = 0; i < 6; i++)
             {
                 float a = i / 6f * MathF.Tau + 0.15f;
                 float r = 13.5f + (i % 2) * 1.5f;
-                d.Put(i % 2 == 0 ? "rumput_liar" : "pakis_hutan", c.X + MathF.Cos(a) * r, c.Z + MathF.Sin(a) * r, a, 1.1f);
+                d.TryPutClear(i % 2 == 0 ? "rumput_liar" : "pakis_hutan", c.X + MathF.Cos(a) * r, c.Z + MathF.Sin(a) * r, a, 1.1f);
             }
-            d.Put("pohon_mangga", c.X + (c.X >= 0 ? 14f : -14f), c.Z + 6f, 0.5f, 1.05f);
-            d.Put("pohon_kelapa", c.X + (c.X >= 0 ? 12f : -12f), c.Z - 9f, 1.2f, 1.0f);
+            d.TryPutClear("pohon_mangga", c.X + (c.X >= 0 ? 14f : -14f), c.Z + 6f, 0.5f, 1.05f);
+            d.TryPutClear("pohon_kelapa", c.X + (c.X >= 0 ? 12f : -12f), c.Z - 9f, 1.2f, 1.0f);
         }
-        // Central Royal Island meadow grass & palms
+        // Central Royal Island meadow grass & palms (automatically skips sky bridges & marble plazas!)
         for (int i = 0; i < 12; i++)
         {
             float a = i / 12f * MathF.Tau;
-            d.Put(i % 2 == 0 ? "rumput_liar" : "pakis_hutan", MathF.Cos(a) * 16f, -6f + MathF.Sin(a) * 18f, a, 1.1f);
+            d.TryPutClear(i % 2 == 0 ? "rumput_liar" : "pakis_hutan", MathF.Cos(a) * 16f, -6f + MathF.Sin(a) * 18f, a, 1.1f);
         }
-        d.Put("pohon_kelapa", -14, -22, 0.4f, 1.1f);
-        d.Put("pohon_kelapa", 14, -22, 2.2f, 1.1f);
-        d.Put("pohon_mangga", -15, 6, 1.0f, 1.1f);
-        d.Put("pohon_mangga", 15, 6, 2.6f, 1.1f);
+        d.TryPutClear("pohon_kelapa", -14, -22, 0.4f, 1.1f);
+        d.TryPutClear("pohon_kelapa", 14, -22, 2.2f, 1.1f);
+        d.TryPutClear("pohon_mangga", -15, 6, 1.0f, 1.1f);
+        d.TryPutClear("pohon_mangga", 15, 6, 2.6f, 1.1f);
         // Sculpted floating sky-rock islets hovering in the clouds around the horizon!
         (float X, float Y, float Z, float Sc)[] floaters =
         [

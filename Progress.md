@@ -59,7 +59,7 @@ Last updated / Terakhir diperbarui: 2026-12-19
 ### Verification
 - `dotnet run --project src/Akamsi.Player -- --smoke-test`: all 9 games pass.
 - `dotnet run --project src/Akamsi.Player -- --games-test [dir]`: plays the core loop of the six M13 games; screenshots `docs/screenshots/g-*`.
-- `dotnet test tests/Akamsi.Tests`: 25/25 (ECS, protocol, chat filter, sync policy, sandbox, geometry, quests, prayer times, Manasik, catalog, platform API, PlatformClient end to end).
+- `dotnet test tests/Akamsi.Tests`: 26/26 (ECS, protocol, chat filter, sync policy, sandbox, geometry, quests, prayer times, Manasik, catalog, zero-stray-object road/river clearance audit across all 6 new games, platform API, PlatformClient end to end).
 - BenchmarkDotNet: ECS integrate 26.8 µs (10k) / 237.8 µs (100k), 0 B allocated; crowd collision 334 µs; prayer times 1.27 µs.
 - `dotnet run --project src/Akamsi.Player -- --manasik-test [dir]`: plays the full umrah and the full hajj and checks every rite; screenshots `docs/screenshots/m01`–`m08`.
 - `dotnet run --project src/Akamsi.Studio -- --smoke-test`: prompt plan parse/validate/apply/undo, sandbox rejects `System.IO`, playtest, save/open pass.

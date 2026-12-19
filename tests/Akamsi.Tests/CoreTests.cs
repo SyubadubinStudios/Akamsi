@@ -197,4 +197,54 @@ public class GameplayTests
             Assert.All(scene.Objects, o => Assert.NotNull(Akamsi.Engine.Scene.PrefabCatalog.Get(o.Prefab)));
         }
     }
+
+    [Fact]
+    public void AllSixNewGamesHaveClearRoadsAndRivers()
+    {
+        string[] ids = ["legenda-nusantara", "angkot-racing", "warung-tycoon", "pendekar-jalanan", "penjaga-rimba", "kerajaan-langit"];
+        var violations = new List<string>();
+        foreach (string id in ids)
+        {
+            var scene = Games.GameCatalog.Find(id)!.Create!().CreateScene();
+            foreach (var o in scene.Objects)
+            {
+                if (o.Prefab is "spawn_player" or "npc" or "ai_bot" or "sampah" or "kolam" or "dermaga_kayu") continue;
+                if (o.Properties.ContainsKey("noSnap")) continue;
+
+                // For spanning archways/banners, verify each support pole rather than the open center span!
+                IEnumerable<(float X, float Z, string Tag)> points = o.Prefab switch
+                {
+                    "lampu_pasar_malam" => PolePair(o, 4.5f),
+                    "gerbang_balap"     => PolePair(o, 5.8f),
+                    "candi_tua"         => PolePair(o, 4.2f),
+                    "gerbang_angin"     => PolePair(o, 4.0f),
+                    "spanduk"           => PolePair(o, 1.55f).Append((o.Position.X, o.Position.Z, "[C]")),
+                    _                   => [(o.Position.X, o.Position.Z, "")],
+                };
+
+                foreach (var (px, pz, tag) in points)
+                {
+                    foreach (var p in scene.Terrain.Paths)
+                    {
+                        float abx = p.To.X - p.From.X, abz = p.To.Z - p.From.Z;
+                        float lenSq = MathF.Max(abx * abx + abz * abz, 1e-5f);
+                        float t = Math.Clamp(((px - p.From.X) * abx + (pz - p.From.Z) * abz) / lenSq, 0f, 1f);
+                        float d = MathF.Sqrt(MathF.Pow(px - (p.From.X + abx * t), 2) + MathF.Pow(pz - (p.From.Z + abz * t), 2));
+                        float halfW = p.Width * 0.5f + (p.Kind == "race_road" && o.Prefab != "gerbang_balap" ? 0.8f : 0f);
+                        if (d < halfW)
+                            violations.Add($"{id}: {o.Prefab}{tag} at ({px:F1},{pz:F1}) sits on {p.Kind} road/river (dist {d:F2} < halfW {halfW:F2})");
+                    }
+                }
+            }
+        }
+        Assert.True(violations.Count == 0, "Stray objects blocking roads/rivers:\n" + string.Join("\n", violations));
+
+        static IEnumerable<(float X, float Z, string Tag)> PolePair(Akamsi.Engine.Scene.SceneObject o, float halfSpan)
+        {
+            float s = halfSpan * o.Scale;
+            float c = MathF.Cos(o.Yaw), sn = MathF.Sin(o.Yaw);
+            yield return (o.Position.X - c * s, o.Position.Z + sn * s, "[L]");
+            yield return (o.Position.X + c * s, o.Position.Z - sn * s, "[R]");
+        }
+    }
 }

@@ -79,7 +79,7 @@ public sealed class LegendaNusantaraMode : IGameMode
             d.Put("pecahan_pusaka", at.X, at.Z, 0.4f, 1f, nid).Prop("item", item);
             d.Put("lentera_candi", at.X + 2.2f, at.Z + 1.6f);
         }
-        d.Put("pohon_beringin", -38, 36, 0, 1.4f, "Beringin Larangan");
+        d.Put("pohon_beringin", -38, 41.5f, 0, 1.4f, "Beringin Larangan");
         d.Scatter("pohon_beringin", 10, 24, 70, 81, 0.9f, 1.35f);
         d.Scatter("rumpun_bambu", 22, 20, 70, 82);
         d.Scatter("pohon_mati", 10, 30, 70, 83);

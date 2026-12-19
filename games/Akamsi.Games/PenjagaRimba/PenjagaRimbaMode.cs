@@ -59,7 +59,7 @@ public sealed class PenjagaRimbaMode : IGameMode
         d.Road(-34, -16, -30, 10, 7.5f, "water");
         d.Road(-30, 10, -22, 38, 7.0f, "water");
         d.Road(-22, 38, -10, 68, 6.5f, "water");
-        d.Road(0, 0, -24, 9, 2.2f, "dirt");
+        d.Road(-3.2f, 1.2f, -24, 9, 2.2f, "dirt");
         d.Put("spawn_player", 0, -6);
         d.Put("api_unggun", 0, 0, 0, 1.1f, T("Api Unggun", "Campfire")).Prop("place", "camp").Prop("interact", "Ritual");
         d.Put("tikar", 3, -2, 0.4f);
@@ -69,17 +69,23 @@ public sealed class PenjagaRimbaMode : IGameMode
         for (int i = 0; i < 12; i++)
         {
             float a = i / 12f * MathF.Tau, r = 14 + i % 3 * 9;
-            d.Put("kayu_tumbang", MathF.Cos(a) * r, MathF.Sin(a) * r, a, 1, T("Kayu Tumbang", "Fallen Wood")).Prop("interact", "Use").Prop("res", "kayu");
+            float rx = MathF.Cos(a) * r, rz = MathF.Sin(a) * r;
+            if (!d.IsClear("kayu_tumbang", rx, rz, 1f, roadMargin: 1.5f)) { rx = MathF.Cos(a + 0.35f) * (r * 0.72f); rz = MathF.Sin(a + 0.35f) * (r * 0.72f); }
+            d.Put("kayu_tumbang", rx, rz, a, 1, T("Kayu Tumbang", "Fallen Wood")).Prop("interact", "Use").Prop("res", "kayu");
         }
         for (int i = 0; i < 8; i++)
         {
             float a = i / 8f * MathF.Tau + 0.3f;
-            d.Put("batu", MathF.Cos(a) * 20, MathF.Sin(a) * 20, a, 1, T("Batu", "Stone")).Prop("interact", "Use").Prop("res", "batu");
+            float rx = MathF.Cos(a) * 20, rz = MathF.Sin(a) * 20;
+            if (!d.IsClear("batu", rx, rz, 1f, roadMargin: 1.5f)) { rx = MathF.Cos(a - 0.3f) * 16; rz = MathF.Sin(a - 0.3f) * 16; }
+            d.Put("batu", rx, rz, a, 1, T("Batu", "Stone")).Prop("interact", "Use").Prop("res", "batu");
         }
         for (int i = 0; i < 7; i++)
         {
             float a = i / 7f * MathF.Tau + 0.8f;
-            d.Put("pohon_mangga", MathF.Cos(a) * 26, MathF.Sin(a) * 26, a, 1, T("Pohon Buah", "Fruit Tree")).Prop("interact", "Use").Prop("res", "buah");
+            float rx = MathF.Cos(a) * 26, rz = MathF.Sin(a) * 26;
+            if (!d.IsClear("pohon_mangga", rx, rz, 1f, roadMargin: 1.5f)) { rx = MathF.Cos(a - 0.45f) * 22; rz = MathF.Sin(a - 0.45f) * 22; }
+            d.Put("pohon_mangga", rx, rz, a, 1, T("Pohon Buah", "Fruit Tree")).Prop("interact", "Use").Prop("res", "buah");
         }
         d.Scatter("pohon_beringin", 12, 30, 70, 71, 0.9f, 1.45f, 0);
         d.Scatter("pohon_kelapa", 16, 28, 70, 72, 0.9f, 1.35f, 0);
