@@ -87,7 +87,7 @@ Tests: `dotnet test tests/Akamsi.Tests` (25 tests), plus in-game checks: `--smok
 
 ### Documentation
 
-[Getting started](docs/en/getting-started.md) · [Games](docs/en/games.md) · [Manasik](docs/en/manasik.md) · [Studio](docs/en/studio.md) · [Architecture](docs/en/architecture.md) · [Multiplayer and platform](docs/en/platform.md) · [Installers](docs/en/installers.md) · [Testing](docs/en/testing.md) · [Media kit](docs/marketing/README.md) · [Roadmap](PLAN.md) · [Progress](Progress.md)
+[Getting started](docs/en/getting-started.md) · [Games](docs/en/games.md) · [Manasik](docs/en/manasik.md) · [Studio](docs/en/studio.md) · [Architecture](docs/en/architecture.md) · [Multiplayer and platform](docs/en/platform.md) · [Installers](docs/en/installers.md) · [Testing](docs/en/testing.md) · [Media kit](docs/marketing/en/README.md) · [Roadmap](PLAN.md) · [Progress](Progress.md)
 
 ### Principles
 
@@ -154,7 +154,7 @@ Tes: `dotnet test tests/Akamsi.Tests` (25 tes), ditambah pemeriksaan di dalam ga
 
 ### Dokumentasi
 
-[Mulai](docs/id/getting-started.md) · [Game](docs/id/games.md) · [Manasik](docs/id/manasik.md) · [Studio](docs/id/studio.md) · [Arsitektur](docs/id/architecture.md) · [Multiplayer dan platform](docs/id/platform.md) · [Installer](docs/id/installers.md) · [Pengujian](docs/id/testing.md) · [Media kit](docs/marketing/README.md) · [Rencana](PLAN.md) · [Kemajuan](Progress.md)
+[Mulai](docs/id/getting-started.md) · [Game](docs/id/games.md) · [Manasik](docs/id/manasik.md) · [Studio](docs/id/studio.md) · [Arsitektur](docs/id/architecture.md) · [Multiplayer dan platform](docs/id/platform.md) · [Installer](docs/id/installers.md) · [Pengujian](docs/id/testing.md) · [Media kit](docs/marketing/id/README.md) · [Rencana](PLAN.md) · [Kemajuan](Progress.md)
 
 ### Prinsip
 
