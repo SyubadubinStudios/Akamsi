@@ -50,36 +50,44 @@ public sealed class LegendaNusantaraMode : IGameMode
         {
             Name = "Legenda Nusantara", Author = "Syubadubin Studios", Genre = "Action RPG",
             Description = "Hutan larangan, candi tua, dan pantai selatan.",
-            Environment = { TimeOfDay = 16.5f, TimeFlows = false, Sky = SkyPreset.Sore, FogDensity = 0.014f },
-            Terrain = { Size = 150, Seed = 808, HillHeight = 6f, FlatRadius = 32, Theme = "kampung", WaterLevel = -0.4f },
+            Environment = { TimeOfDay = 16.8f, TimeFlows = false, Sky = SkyPreset.Sore, FogDensity = 0.011f },
+            Terrain = { Size = 150, Seed = 808, HillHeight = 8.5f, FlatRadius = 34, Theme = "nusantara", WaterLevel = -0.35f },
         };
-        d.Road(0, -50, 0, 8, 3f, "dirt");
-        d.Road(0, 32, 0, 50, 3f, "dirt");
-        d.Road(-40, 36, 40, 36, 2.5f, "dirt");
+        d.Terrain.Areas.Add(new TerrainArea { Kind = "stone_plaza", Ring = RectRing(Candi.X, Candi.Z - 2f, 11f, 10f), FlattenTo = 0.05f });
+        d.Terrain.Areas.Add(new TerrainArea { Kind = "dirt", Ring = RectRing(3f, -38f, 9f, 7f), FlattenTo = 0.05f });
+        d.Road(0, -48, 0, 10, 3.4f, "dirt");
+        d.Road(0, 28, 0, 50, 3f, "dirt");
+        d.Road(-40, 36, 40, 36, 2.6f, "dirt");
         d.Put("spawn_player", 0, -44);
         d.Put("rumah_joglo", 7, -38, -MathF.PI / 2, 1, "Pondok Empu Sora").Prop("place", "empu");
-        d.Put("obor", 3, -40); d.Put("obor", -3, -40);
+        d.Put("lentera_candi", 3.2f, -41.5f); d.Put("lentera_candi", -3.2f, -41.5f);
+        d.Put("lentera_candi", -3.2f, -18f); d.Put("lentera_candi", 3.2f, -18f);
+        d.Put("lentera_candi", -3.5f, 4f); d.Put("lentera_candi", 3.5f, 4f);
+        d.Put("bunga_kampung", 2.8f, -35f); d.Put("bunga_kampung", 11.5f, -35f);
+        d.Put("dermaga_kayu", 22, -55, MathF.PI, 1f, "Dermaga Pantai Selatan");
         d.Put("npc", 3.5f, -36, MathF.PI, 1, "Empu Sora").Prop("character", "empu_sora");
-        // the old candi: a stone gate on a ring of boulders
-        d.Put("gapura", Candi.X, Candi.Z, MathF.PI, 1.8f, "Candi Tua").Prop("place", "candi");
+        // the old candi: ancient Javanese split temple gate on a volcanic stone plaza & boulder ring
+        d.Put("candi_tua", Candi.X, Candi.Z, MathF.PI, 1f, "Candi Tua").Prop("place", "candi");
         for (int i = 0; i < 10; i++)
         {
             float a = i / 10f * MathF.Tau;
-            d.Put("batu", Candi.X + MathF.Cos(a) * 11, Candi.Z + MathF.Sin(a) * 11, a, 1.6f);
+            d.Put("batu", Candi.X + MathF.Cos(a) * 12.5f, Candi.Z + MathF.Sin(a) * 12.5f, a, 1.4f);
         }
-        d.Put("obor", Candi.X - 4, Candi.Z - 6); d.Put("obor", Candi.X + 4, Candi.Z - 6);
+        d.Put("lentera_candi", Candi.X - 5.2f, Candi.Z - 7.2f); d.Put("lentera_candi", Candi.X + 5.2f, Candi.Z - 7.2f);
         foreach (var (item, at, nid, _) in Shards)
         {
-            d.Put("petunjuk", at.X, at.Z, 0.6f, 0.7f, nid).Prop("item", item);
-            d.Put("obor", at.X + 2, at.Z + 1.5f);
+            d.Put("pecahan_pusaka", at.X, at.Z, 0.4f, 1f, nid).Prop("item", item);
+            d.Put("lentera_candi", at.X + 2.2f, at.Z + 1.6f);
         }
         d.Put("pohon_beringin", -38, 36, 0, 1.4f, "Beringin Larangan");
-        d.Scatter("pohon_beringin", 8, 24, 70, 81, 0.9f, 1.3f);
-        d.Scatter("rumpun_bambu", 20, 20, 70, 82);
+        d.Scatter("pohon_beringin", 10, 24, 70, 81, 0.9f, 1.35f);
+        d.Scatter("rumpun_bambu", 22, 20, 70, 82);
         d.Scatter("pohon_mati", 10, 30, 70, 83);
-        d.Scatter("semak", 30, 10, 70, 84, 0.7f, 1.3f, 2);
+        d.Scatter("semak", 24, 12, 70, 84, 0.7f, 1.3f, 2);
+        d.Scatter("pakis_hutan", 38, 10, 68, 87, 0.85f, 1.4f, 2);
+        d.Scatter("rumput_liar", 56, 8, 66, 88, 0.85f, 1.45f, 0);
         d.Scatter("batu", 18, 14, 70, 85, 0.6f, 1.4f, 2);
-        d.Scatter("pohon_kelapa", 10, 40, 70, 86);
+        d.Scatter("pohon_kelapa", 12, 42, 70, 86);
         d.StoryNotes.Add("Legenda Nusantara: makhluk mitologi di sini ditenangkan, bukan dibunuh.");
         return d;
     }
@@ -91,7 +99,7 @@ public sealed class LegendaNusantaraMode : IGameMode
         s.Characters.Add(new CharacterDef
         {
             Id = "empu_sora", Name = "Empu Sora", Title = new("Pandai Keris", "Keris Smith"), Personality = Personality.Santai, Kind = AgentKind.Villager,
-            Look = Look(0x3B2F28, 0x2A2420, HairStyle.Bald, OutfitStyle.Sarong, BodyShape.Elder, 2, 4, 0xC99A1E),
+            Look = Look(0x3B2F28, 0x2A2420, HairStyle.Blangkon, OutfitStyle.Batik, BodyShape.Elder, 2, 4, 0xC99A1E, 10),
             Lines = [new("Keris penjaga hutan pecah jadi tiga. Tanpanya, para lelembut gelisah.", "The forest's guardian keris broke in three. Without it, the spirits grow restless."),
                      new("Pukul dengan klik kiri. Lelembut tidak perlu dibenci, cukup ditenangkan.", "Strike with left click. The spirits needn't be hated, only calmed.")],
             Persona = "Empu tua yang bijak, membuat keris dan menghormati makhluk hutan.",
@@ -114,7 +122,12 @@ public sealed class LegendaNusantaraMode : IGameMode
     {
         s.AmbienceProfile = SoundIds.Profiles.Kampung;
         s.Quests.Start(Q);
-        var spirit = new Appearance { Skin = new Vector3(0.55f, 0.75f, 0.62f), Shirt = new Vector3(0.82f, 0.95f, 0.86f), Pants = new Vector3(0.82f, 0.95f, 0.86f), Outfit = OutfitStyle.Shroud, IsGhost = true };
+        if (s.World.Has<Appearance>(s.Player))
+        {
+            ref var pa = ref s.World.Get<Appearance>(s.Player);
+            pa.Accessory = 10; // Nusantara Keris Pusaka at waist
+        }
+        var spirit = new Appearance { Skin = new Vector3(0.55f, 0.75f, 0.62f), Shirt = new Vector3(0.82f, 0.95f, 0.86f), Pants = new Vector3(0.82f, 0.95f, 0.86f), Outfit = OutfitStyle.Spirit, IsGhost = true };
         foreach (var (_, at, _, _) in Shards)
             for (int i = 0; i < 3; i++)
             {
@@ -142,7 +155,7 @@ public sealed class LegendaNusantaraMode : IGameMode
         if (!_bossSpawned && s.Quests.Stage(Q) == 2 && MathX.DistanceXZ(Pos(s, s.Player), Candi) < 26)
         {
             _bossSpawned = true;
-            _buto = _brawl.Spawn(s, Candi + new Vector3(0, 0, 4), Look(0x5B3A1F, 0x3E2A14, HairStyle.Spiky, OutfitStyle.Sarong, BodyShape.Stout, 0, 0, 0xC99A1E) with { Skin = new Vector3(0.32f, 0.55f, 0.24f) },
+            _buto = _brawl.Spawn(s, Candi + new Vector3(0, 0, -4.4f), Look(0x5B3A1F, 0x3E2A14, HairStyle.Spiky, OutfitStyle.ButoIjo, BodyShape.Stout, 0, 0, 0xC99A1E) with { Skin = new Vector3(0.24f, 0.56f, 0.28f) },
                 "Buto Ijo", 14, 2.0f, boss: true);
             _buto.Aggro = 30;
             s.Bubbles.Show(_buto.E, T("HAAA! Siapa berani masuk candiku?!", "HAAA! Who dares enter my temple?!"), s.Time, 3.5f, "Buto Ijo");

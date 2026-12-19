@@ -46,29 +46,46 @@ public sealed class PendekarJalananMode : IGameMode
         {
             Name = "Pendekar Jalanan", Author = "Syubadubin Studios", Genre = "Beat 'em Up",
             Description = "Pasar malam di dekat pelabuhan.",
-            Environment = { TimeOfDay = 20.2f, TimeFlows = false, Sky = SkyPreset.Malam, FogDensity = 0.012f },
-            Terrain = { Size = 110, Seed = 4242, HillHeight = 1.2f, FlatRadius = 46, Theme = "kampung", WaterLevel = -1.2f },
+            Environment = { TimeOfDay = 20.3f, TimeFlows = false, Sky = SkyPreset.Malam, FogDensity = 0.009f },
+            Terrain = { Size = 110, Seed = 4242, HillHeight = 2.4f, FlatRadius = 46, Theme = "pasar", WaterLevel = -0.55f },
         };
-        d.Road(-40, 0, 40, 0, 7, "road");
-        d.Road(0, -30, 0, 40, 5, "road");
+        // Bustling paved night-market alun-alun plaza + harbor waterfront along north edge!
+        d.Terrain.Areas.Add(new TerrainArea { Kind = "konblok", Ring = RectRing(0, 1f, 32f, 14f), FlattenTo = 0.05f });
+        d.Terrain.Areas.Add(new TerrainArea { Kind = "water", Ring = RectRing(0, 46f, 54f, 10f) });
+        d.Road(-44, 0, 44, 0, 7.5f, "asphalt");
+        d.Road(0, -34, 0, 35, 5.5f, "asphalt");
         d.Put("spawn_player", 0, -18);
         for (int i = -3; i <= 3; i++)
         {
             if (i == 0) continue;
-            d.Put("warung", i * 9, 8, MathF.PI, 1, T("Lapak", "Stall")).Prop("place", "lapak" + (i + 3));
+            string stall = Math.Abs(i) <= 2 ? "lapak_pasar_malam" : "warung";
+            d.Put(stall, i * 9, 8, MathF.PI, 1, T("Lapak", "Stall")).Prop("place", "lapak" + (i + 3));
             d.Put("lampu_jalan", i * 9 + 4, 4.5f);
         }
+        d.Put("lampu_pasar_malam", -14, 0, MathF.PI / 2, 1f);
+        d.Put("lampu_pasar_malam", 0, 4.2f, MathF.PI / 2, 1f);
+        d.Put("lampu_pasar_malam", 14, 0, MathF.PI / 2, 1f);
+        d.Put("lampu_pasar_malam", 0, -12f, 0, 1f);
+        d.Put("lampu_pasar_malam", 0, 11, 0, 1f);
+        d.Put("dermaga_kayu", 16, 36, 0, 1f, "Dermaga Pelabuhan");
+        d.Put("dermaga_kayu", -16, 36, 0, 1f, "Dermaga Nelayan");
         d.Put("gerobak_bakso", -6, -6, 0.4f, 1, "Gerobak Bakso Pak Kumis");
-        d.Put("meja_kursi", 6, -6, 0);
-        d.Put("meja_kursi", 10, -8, 0.6f);
+        d.Put("wajan_gorengan", 9, -5, -0.5f, 1, "Gorengan Pasar Malam");
+        d.Put("meja_kursi", 6, -9, 0);
+        d.Put("meja_kursi", 11, -9, 0.5f);
+        d.Put("bunga_kampung", -4.5f, 14.5f); d.Put("bunga_kampung", 4.5f, 14.5f);
+        d.Put("bunga_kampung", -18, -14); d.Put("bunga_kampung", -29, -14);
         d.Put("spanduk", 0, 16, MathF.PI, 1, "Pasar Malam Rakyat");
         d.Put("obor", -4, 18); d.Put("obor", 4, 18);
         d.Put("rumah_kampung", -26, -20, 0.3f, 1, "Padepokan Silat").Prop("place", "padepokan");
+        d.Put("patung_silat", -20.5f, -19, 0.5f, 1f, "Patung Latihan Silat");
+        d.Put("patung_silat", -23.5f, -14.5f, 0.9f, 1f, "Patung Latihan Silat");
         d.Put("npc", -22, -16, 0.6f, 1, "Guru Silat Mbah Karto").Prop("character", "guru_silat");
         d.Put("npc", -9, 5, MathF.PI, 1, "Mbak Lastri").Prop("character", "pedagang_lastri");
         d.Put("angkot", 26, -22, 1.2f);
         d.Put("motor_bebek", 14, -12, 2.4f);
-        d.Scatter("pohon_kelapa", 12, 30, 50, 91);
+        d.Scatter("pohon_kelapa", 14, 30, 50, 91);
+        d.Scatter("rumput_liar", 36, 16, 44, 93, 0.85f, 1.35f, 0);
         d.Scatter("sampah", 8, 6, 26, 92, 0.8f, 1.1f, 2);
         return d;
     }
@@ -78,7 +95,7 @@ public sealed class PendekarJalananMode : IGameMode
         s.Characters.Add(new CharacterDef
         {
             Id = "guru_silat", Name = "Mbah Karto", Title = new("Guru Silat", "Silat Master"), Personality = Personality.Santai, Kind = AgentKind.Villager,
-            Look = Look(0x15140F, 0x15140F, HairStyle.Peci, OutfitStyle.Batik, BodyShape.Elder, 2, 4, 0xD8473A),
+            Look = Look(0x15140F, 0x15140F, HairStyle.Blangkon, OutfitStyle.Batik, BodyShape.Elder, 2, 4, 0xD8473A),
             Lines = [new("Silat itu bukan buat pamer. Buat melindungi.", "Silat isn't for showing off. It's for protecting."),
                      new("Klik kiri: pukulan. Q: langkah harimau buat menghindar.", "Left click: strike. Q: tiger step to dodge.")],
             Persona = "Guru silat tua yang lucu, rendah hati, dan mengajarkan bela diri untuk melindungi.",
@@ -107,6 +124,12 @@ public sealed class PendekarJalananMode : IGameMode
     {
         s.AmbienceProfile = SoundIds.Profiles.Kampung;
         s.Quests.Start(Q);
+        if (s.World.Has<Appearance>(s.Player))
+        {
+            ref var pa = ref s.World.Get<Appearance>(s.Player);
+            pa.Accessory = 8; // Pendekar crimson Silat ikat kepala headband
+            pa.Accent = Looks.Hex(0xD82822);
+        }
         _brawl.FoeDefeated += f =>
         {
             s.PlaySound(SoundIds.Whistle, Pos(s, f.E), 0.5f, 1.3f);
@@ -117,7 +140,7 @@ public sealed class PendekarJalananMode : IGameMode
         s.ShowToast(T("Klik kiri: pukulan silat · Q: langkah harimau", "Left click: silat strike · Q: tiger step"));
     }
 
-    private static Appearance Goon(FastRandom rng) => Look(rng.Pick([0xE05A2B, 0x3D7DD8, 0x8C4FD1, 0x2F9E6E]), 0x2A2A30, rng.Pick([HairStyle.Spiky, HairStyle.Short, HairStyle.Bald]), OutfitStyle.Casual, rng.Pick([BodyShape.Average, BodyShape.Slim, BodyShape.Stout]), rng.Range(0, 4), 0, 0xF5C542);
+    private static Appearance Goon(FastRandom rng) => Look(rng.Pick([0xE05A2B, 0x3D7DD8, 0x8C4FD1, 0x2F9E6E]), 0x2A2A30, rng.Pick([HairStyle.Spiky, HairStyle.Short, HairStyle.Bald]), OutfitStyle.Casual, rng.Pick([BodyShape.Average, BodyShape.Slim, BodyShape.Stout]), rng.Range(0, 4), 0, rng.Pick([0xD83828, 0xF29F24, 0x8C4FD1, 0x2088D8]), 9);
 
     public void Update(GameSession s, float dt)
     {
@@ -169,7 +192,7 @@ public sealed class PendekarJalananMode : IGameMode
         }
         else if (_boss is null || _boss.Gone)
         {
-            _boss = _brawl.Spawn(s, _gates[2], Look(0x111111, 0x5B3A1F, HairStyle.Spiky, OutfitStyle.Jacket, BodyShape.Stout, 1, 0, 0xD8473A, 3), "Bang Jago", 12, 2.4f, boss: true);
+            _boss = _brawl.Spawn(s, _gates[2], Look(0x111111, 0x5B3A1F, HairStyle.Spiky, OutfitStyle.Jacket, BodyShape.Stout, 1, 0, 0xD82822, 9), "Bang Jago", 12, 2.4f, boss: true);
             _boss.Aggro = 60;
             s.Bubbles.Show(_boss.E, T("Siapa yang berani ganggu anak buahku?!", "Who dares mess with my crew?!"), s.Time, 3.5f, "Bang Jago");
             s.ShakeRequest = 0.5f;

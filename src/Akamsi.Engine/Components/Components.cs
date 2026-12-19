@@ -62,8 +62,8 @@ public struct Renderable
     public float Bob;      // idle hover/bob amplitude (collectibles, ghosts)
 }
 
-public enum HairStyle : byte { Short, Long, Bun, Hijab, Bald, Spiky, Peci }
-public enum OutfitStyle : byte { Casual, Uniform, Batik, Kebaya, Sarong, Jacket, Shroud, WhiteDress, Apron, Helmet, Ihram }
+public enum HairStyle : byte { Short, Long, Bun, Hijab, Bald, Spiky, Peci, Blangkon }
+public enum OutfitStyle : byte { Casual, Uniform, Batik, Kebaya, Sarong, Jacket, Shroud, WhiteDress, Apron, Helmet, Ihram, ButoIjo, Spirit }
 public enum BodyShape : byte { Average, Slim, Stout, Child, Elder, Tall }
 
 /// <summary>Stylized humanoid appearance (smooth capsule-and-sphere rig, not blocky).</summary>
@@ -77,7 +77,7 @@ public struct Appearance
     public HairStyle HairStyle;
     public OutfitStyle Outfit;
     public BodyShape Body;
-    public byte Accessory; // 0 none, 1 whistle, 2 helmet, 3 apron, 4 glasses, 5 cap, 6 sash, 7 idhtiba (ihram: right shoulder bare)
+    public byte Accessory; // 0 none, 1 whistle, 2 helmet, 3 apron, 4 glasses, 5 cap, 6 sash, 7 idhtiba (ihram: right shoulder bare), 8 ikat_kepala, 9 bandana+shades, 10 keris
     public bool IsGhost;
 }
 

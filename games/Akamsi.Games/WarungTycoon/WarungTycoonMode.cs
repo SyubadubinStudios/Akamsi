@@ -26,7 +26,7 @@ public sealed class WarungTycoonMode : IGameMode
     [
         ("bakso", "gerobak_bakso", "Bakso", "Meatball Soup", 15),
         ("es_teh", "warung", "Es Teh", "Iced Tea", 6),
-        ("gorengan", "obor", "Gorengan", "Fritters", 8),
+        ("gorengan", "wajan_gorengan", "Gorengan", "Fritters", 8),
     ];
 
     public GameInfo Info { get; } = new(Id, "WT",
@@ -69,24 +69,37 @@ public sealed class WarungTycoonMode : IGameMode
         {
             Name = "Warung Tycoon", Author = "Syubadubin Studios", Genre = "Business Sim",
             Description = "Warung kecil di pinggir jalan kampung.",
-            Environment = { TimeOfDay = 10f, TimeFlows = false, Sky = SkyPreset.Siang },
-            Terrain = { Size = 100, Seed = 5150, HillHeight = 1.5f, FlatRadius = 40, Theme = "kampung" },
+            Environment = { TimeOfDay = 9.5f, TimeFlows = false, Sky = SkyPreset.Siang, FogDensity = 0.0065f },
+            Terrain = { Size = 100, Seed = 5150, HillHeight = 3.8f, FlatRadius = 36, Theme = "pasar" },
         };
-        d.Road(0, -46, 0, -6, 4, "road");
-        d.Road(-40, -10, 40, -10, 5, "road");
+        // Cozy paved Indonesian konblok courtyard underneath the dining tables & warung stalls!
+        d.Terrain.Areas.Add(new TerrainArea { Kind = "konblok", Ring = RectRing(0, 2.5f, 13.5f, 9f), FlattenTo = 0.05f });
+        d.Road(0, -46, 0, -6.5f, 4.4f, "asphalt");
+        d.Road(-44, -10, 44, -10, 5.5f, "asphalt");
+        d.Road(10, 6, 16, 12, 2.4f, "dirt");
         d.Put("spawn_player", 0, 2);
         d.Put("warung", 0, 8, MathF.PI, 1.1f, T("Warung Es Teh", "Iced Tea Counter")).Prop("interact", "Masak").Prop("place", "es_teh");
         d.Put("gerobak_bakso", -6, 5, MathF.PI * 0.85f, 1, T("Gerobak Bakso", "Bakso Cart")).Prop("interact", "Masak").Prop("place", "bakso");
-        d.Put("obor", 6, 5, 0, 1, T("Wajan Gorengan", "Fritter Wok")).Prop("interact", "Masak").Prop("place", "gorengan");
+        d.Put("wajan_gorengan", 6, 5, -MathF.PI * 0.85f, 1, T("Wajan Gorengan", "Fritter Wok")).Prop("interact", "Masak").Prop("place", "gorengan");
+        d.Put("lampu_pasar_malam", 0, 1.5f, 0, 1.25f);
         for (int i = 0; i < 6; i++) d.Put("meja_kursi", -10 + i * 4, -3, 0, 1).Prop("place", "kursi" + i);
+        // Bamboo garden fence, bougainvillea planters & street lamps framing the warung!
+        for (int i = -3; i <= 3; i++) d.Put("pagar_bambu", i * 3.1f, 11.4f, 0, 1f);
+        d.Put("bunga_kampung", -12.2f, -5.5f); d.Put("bunga_kampung", 12.2f, -5.5f);
+        d.Put("bunga_kampung", -9.5f, 8.8f); d.Put("bunga_kampung", 9.5f, 8.8f);
+        d.Put("lampu_jalan", -14, -7.2f); d.Put("lampu_jalan", 14, -7.2f);
         d.Put("rumah_joglo", 18, 14, -MathF.PI / 2, 1, "Rumah Pak Juragan").Prop("place", "juragan");
         d.Put("npc", 14, 8, -2.4f, 1, "Pak Juragan").Prop("character", "pak_juragan");
-        d.Put("spanduk", 0, -8, 0, 1, "Warung Barokah");
+        d.Put("spanduk", -13.5f, -7.5f, 0.35f, 1, "Warung Barokah");
+        d.Put("pakis_hutan", -11.5f, 10.5f, 0.4f, 1.0f);
+        d.Put("pakis_hutan", 11.5f, 10.5f, 1.2f, 1.0f);
         d.Put("rumah_kampung", -20, 14, 0.3f);
         d.Put("rumah_kampung", -22, -24, 1.4f);
         d.Put("rumah_kampung", 22, -24, -1.4f);
-        d.Scatter("pohon_mangga", 8, 20, 44, 51);
-        d.Scatter("pohon_kelapa", 8, 24, 46, 52);
+        d.Put("motor_bebek", -13, -13.5f, 0.6f);
+        d.Scatter("pohon_mangga", 10, 18, 44, 51);
+        d.Scatter("pohon_kelapa", 10, 22, 46, 52);
+        d.Scatter("rumput_liar", 42, 15, 44, 53, 0.85f, 1.35f, 0);
         return d;
     }
 
@@ -119,7 +132,7 @@ public sealed class WarungTycoonMode : IGameMode
         for (int i = 0; i < 6; i++) _seats.Add(s.PlacePosition("kursi" + i, new Vector3(-10 + i * 4, 0, -3)) + new Vector3(0, 0, -1.3f));
         _stations["gerobak_bakso"] = s.PlacePosition("bakso", new(-6, 0, 5));
         _stations["warung"] = s.PlacePosition("es_teh", new(0, 0, 8));
-        _stations["obor"] = s.PlacePosition("gorengan", new(6, 0, 5));
+        _stations["wajan_gorengan"] = s.PlacePosition("gorengan", new(6, 0, 5));
         s.ShowToast(T("E di stasiun: masak · E ke pembeli: sajikan", "E at a station: cook · E on a customer: serve"));
     }
 

@@ -91,7 +91,16 @@ public sealed partial class PlayerApp
             int wait = 0;
             while (m.Fight.Active == 0 && !m.Done && wait++ < 900) Frames(1);
             if (m.Done) break;
-            if (!shot && m.Wave == 1) { var f = m.Fight.Foes.First(x => !x.Down); Teleport(Pos(f.E) - new Vector3(0, 0, 4), 0); GShot("g-pendekar-jalanan", 30, (2.6f, 7f, 0.28f)); shot = true; }
+            if (!shot && m.Wave == 1)
+            {
+                // Stage the hero brawl right inside the glowing Pasar Malam square so stalls, carnival lights & combatants shine together!
+                Teleport(new Vector3(0, 0, -2), 0);
+                var f = m.Fight.Foes.First(x => !x.Down);
+                ref var ft = ref S.World.Get<Transform>(f.E);
+                ft.Position = S.Terrain.Snap(new Vector3(0.4f, 0, 2.2f));
+                GShot("g-pendekar-jalanan", 25, (0.22f, 8.2f, 0.24f));
+                shot = true;
+            }
             FightUntil(m.Fight, () => m.Fight.Active == 0, 2.4f, 1f);
         }
         Check(m.Done && S.Quests.IsComplete("pasar-malam-aman"), "three waves and Bang Jago defeated");
@@ -112,7 +121,7 @@ public sealed partial class PlayerApp
             var next = m.Waiting.FirstOrDefault();
             if (next.Order is null) continue;
             if (!shot) { Frames(90); Teleport(new Vector3(1, 0, -9), 0); GShot("g-warung-tycoon", 2, (0.1f, 9f, 0.34f)); shot = true; }
-            string station = next.Order switch { "bakso" => "gerobak_bakso", "es_teh" => "warung", _ => "obor" };
+            string station = next.Order switch { "bakso" => "gerobak_bakso", "es_teh" => "warung", _ => "wajan_gorengan" };
             var st = SceneEntity(o => o.Prefab == station && o.Properties.ContainsKey("interact"));
             Teleport(Pos(st) + new Vector3(0, 0, -2.2f), 0);
             S.Interact(S.Player, st);
@@ -216,7 +225,9 @@ public sealed partial class PlayerApp
         int before = m.BuiltCount;
         UseAndChoose(plots[3], 4); // a wind tower costs more than we have: must be refused
         Check(m.BuiltCount == before, "unaffordable build refused");
-        GShot("g-kerajaan-langit", 30, (0.8f, 11f, 0.36f));
+        // Frame Pulau Timur's newly built terraced Sawah & Woodcutter beside the sky-bridge crystal pillars, cloud sea & floating islets!
+        Teleport(new Vector3(31f, 0, -6.5f), 0.55f);
+        GShot("g-kerajaan-langit", 30, (0.62f, 13.5f, 0.24f));
     }
 
     // ------------------------------------------------------------------------------------------------ helpers

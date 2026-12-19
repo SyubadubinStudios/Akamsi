@@ -44,6 +44,16 @@ public sealed unsafe class CharacterRig(RenderAssets assets)
             DrawPocong(a, body, t, time, seed, highlight, alpha);
             return;
         }
+        if (a.Outfit == OutfitStyle.ButoIjo)
+        {
+            DrawButoIjo(a, body, t, time, seed, highlight, alpha);
+            return;
+        }
+        if (a.Outfit == OutfitStyle.Spirit)
+        {
+            DrawLelembut(a, body, t, time, seed, highlight, alpha);
+            return;
+        }
         if (!_hasSculpted)
         {
             DrawLegacyFallback(a, body, t, time, seed, highlight, alpha);
@@ -215,11 +225,14 @@ public sealed unsafe class CharacterRig(RenderAssets assets)
             DrawPart(torsoMesh, torsoScale, torsoCol, alpha);
         }
 
-        // Torso accessories: PPIH Field Vest, Apron, or Ceremonial Sash
+        // Torso accessories: PPIH Field Vest, Apron, Ceremonial Sash, or Keris Pusaka at waist
         if (isPpihOfficer)
             DrawPart("char_vest_ppih", torsoScale, Vector3.One * hlMul, alpha);
         else if (a.Accessory == 6)
             DrawPart("char_acc_sash", S(w, h, w) * torsoRoot, accent, alpha);
+
+        if (a.Accessory == 10)
+            DrawPart("char_acc_keris", S(w, h, w) * torsoRoot, Vector3.One * hlMul, alpha);
 
         if (a.Outfit == OutfitStyle.Apron || a.Accessory == 3)
             DrawPart("char_acc_apron", S(w, h, w) * torsoRoot, new Vector3(0.94f, 0.94f, 0.91f) * hlMul, alpha);
@@ -325,17 +338,77 @@ public sealed unsafe class CharacterRig(RenderAssets assets)
             case HairStyle.Peci:
                 DrawPart("char_hair_peci", headRoot, hair, alpha);
                 break;
+            case HairStyle.Blangkon:
+                DrawPart("char_hair_blangkon", headRoot, hair, alpha);
+                break;
             case HairStyle.Bald:
                 break;
         }
 
-        // Head Accessories (Ojol Helmet, Glasses, Baseball Cap)
+        // Head Accessories (Ojol Helmet, Glasses, Baseball Cap, Pendekar Ikat Kepala, Street Bandana+Shades)
         if (a.Accessory == 2)
             DrawPart("char_acc_helmet", headRoot, accent, alpha);
         if (a.Accessory == 4)
             DrawPart("char_acc_glasses", headRoot, Vector3.One, alpha);
         if (a.Accessory == 5)
             DrawPart("char_acc_cap", headRoot, accent, alpha);
+        if (a.Accessory == 8)
+            DrawPart("char_acc_ikat_kepala", headRoot, accent, alpha);
+        if (a.Accessory == 9)
+            DrawPart("char_acc_bandana", headRoot, accent, alpha);
+    }
+
+    /// <summary>Sculpted Nusantara Buto Ijo: towering emerald folklore guardian with golden jamang crown, tusks, dodot &amp; stomping walk.</summary>
+    private void DrawButoIjo(in Appearance a, in CharacterBody body, in Transform t, float time, int seed, float highlight, float alpha)
+    {
+        float moveWeight = MathF.Min(1f, body.AnimSpeed01 * 3f);
+        float stomp = MathF.Abs(MathF.Sin(body.AnimPhase)) * 0.14f * moveWeight;
+        float sway = MathF.Sin(body.AnimPhase) * 0.08f * moveWeight;
+        float breathe = MathF.Sin(time * 2.2f + seed) * 0.025f;
+        bool roaring = body.Emote == Emotes.Laugh;
+        bool calmed = body.Emote == Emotes.Shrug;
+        float squashY = calmed ? 0.86f : 1f + breathe + (roaring ? 0.05f : 0f);
+        float spreadXZ = calmed ? 1.07f : 1f - breathe * 0.4f;
+        float pitch = roaring ? 0.14f : (calmed ? -0.06f : body.AnimSpeed01 * 0.08f);
+        float shake = roaring ? MathF.Sin(time * 26f) * 0.04f : 0f;
+
+        const float scale = 1.12f;
+        var root = S(scale * spreadXZ, scale * squashY, scale * spreadXZ)
+                   * Matrix4x4.CreateRotationZ(sway)
+                   * Matrix4x4.CreateRotationX(pitch)
+                   * Matrix4x4.CreateRotationY(body.Yaw)
+                   * T(t.Position + new Vector3(shake, stomp, 0));
+
+        Vector3 tint = Vector3.One * (1f + highlight * 0.25f);
+        if (assets.CharMeshes.TryGetValue("char_buto_ijo", out var mesh))
+        {
+            Draw(mesh, root, tint, alpha);
+            return;
+        }
+        DrawLegacyFallback(a, body, t, time, seed, highlight, alpha);
+    }
+
+    /// <summary>Sculpted Lelembut Hutan: ethereal floating jade forest spirit with mystical mask, mist ribbons &amp; leaf-firefly halo.</summary>
+    private void DrawLelembut(in Appearance a, in CharacterBody body, in Transform t, float time, int seed, float highlight, float alpha)
+    {
+        float hover = 0.24f + MathF.Sin(time * 2.1f + seed) * 0.14f;
+        float sway = MathF.Sin(time * 1.6f + seed) * 0.08f;
+        float surge = body.Emote == Emotes.Laugh ? 0.24f : body.AnimSpeed01 * 0.16f;
+        float pulse = 1f + MathF.Sin(time * 3.0f + seed) * 0.025f;
+
+        var root = S(pulse, 1f / MathF.Sqrt(pulse), pulse)
+                   * Matrix4x4.CreateRotationZ(sway)
+                   * Matrix4x4.CreateRotationX(surge)
+                   * Matrix4x4.CreateRotationY(body.Yaw)
+                   * T(t.Position + new Vector3(0, hover, 0));
+
+        Vector3 tint = Vector3.One * (1f + highlight * 0.25f);
+        if (assets.CharMeshes.TryGetValue("char_lelembut", out var mesh))
+        {
+            Draw(mesh, root, tint, alpha * 0.95f);
+            return;
+        }
+        DrawPocong(a, body, t, time, seed, highlight, alpha);
     }
 
     /// <summary>Sculpted Indonesian Pocong: full shrouded figure with cloth folds, rope ties, topknot &amp; gaunt face, hopping smoothly.</summary>

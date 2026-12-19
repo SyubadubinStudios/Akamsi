@@ -84,10 +84,12 @@ void main()
     float emissive = fragMaterial.x;
     float rough = clamp(fragMaterial.y > 0.001 ? fragMaterial.y : 0.7, 0.06, 0.98);
 
-    // Subtle world-space surface micro-grain for rough matte materials (plaster, wood, stone, foliage)
-    float grainStrength = smoothstep(0.30, 0.85, rough) * 0.055;
-    float micro = (valueNoise3(fragPosition * 6.5) * 0.65 + valueNoise3(fragPosition * 18.0) * 0.35) - 0.5;
-    vec3 baseRgb = clamp(fragColor.rgb * colDiffuse.rgb * (1.0 + micro * grainStrength), 0.0, 1.0);
+    // Multi-scale world-space procedural surface detail (breaks plastic flatness on terrain grass, moss, dirt, stone, plaster!)
+    float grainStrength = smoothstep(0.30, 0.85, rough) * 0.065;
+    float terrainPatch = smoothstep(0.76, 0.94, rough) * smoothstep(0.55, 0.92, N.y) * 0.095;
+    float micro = (valueNoise3(fragPosition * 6.5) * 0.62 + valueNoise3(fragPosition * 18.0) * 0.38) - 0.5;
+    float macro = (valueNoise3(fragPosition * 0.42) * 0.58 + valueNoise3(fragPosition * 1.65) * 0.42) - 0.5;
+    vec3 baseRgb = clamp(fragColor.rgb * colDiffuse.rgb * (1.0 + micro * grainStrength + macro * terrainPatch), 0.0, 1.0);
     vec3 albedo = toLinear(baseRgb);
 
     // Metallic/glass cue: very low roughness surfaces get stronger dielectric/sky Fresnel reflection

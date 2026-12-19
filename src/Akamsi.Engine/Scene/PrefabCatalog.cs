@@ -414,6 +414,104 @@ public static class PrefabCatalog
             P(PartShape.Cylinder, 0, 6f, 0, 0.3f, 12f, 0.3f, Metal));
         s_list[^1] = WithLight(s_list[^1], new PointLight { Color = Warm, Radius = 30, Intensity = 1.65f, Offset = new(0, 11.4f, 0) });
 
+        // ---------------- M13 Six Built-in Games (Landmarks, Props, Flora, Racing Vehicle) ----------------
+        var celestial = new Vector3(0.55f, 0.94f, 0.98f);
+        Add("candi_tua", "Candi Tua Nusantara", "Ancient Nusantara Temple", PrefabCategory.Building, default,
+            P(PartShape.RoundBox, -3.6f, 3.6f, 0, 3.2f, 7.2f, 3.4f, Stone),
+            P(PartShape.RoundBox, 3.6f, 3.6f, 0, 3.2f, 7.2f, 3.4f, Stone));
+        s_list[^1] = WithLight(s_list[^1], new PointLight { Color = new(1.0f, 0.62f, 0.24f), Radius = 14, Intensity = 1.35f, Offset = new(0, 2.8f, 3.2f), Flicker = 0.25f });
+        Add("istana_langit", "Istana Langit", "Sky Palace", PrefabCategory.Building, new(5.4f, 6f, 5.4f),
+            P(PartShape.RoundBox, 0, 1.2f, 0, 11.6f, 2.4f, 11.6f, marble),
+            P(PartShape.Prism, 0, 6.2f, 0, 11f, 5.6f, 11f, Teal));
+        s_list[^1] = WithLight(s_list[^1], new PointLight { Color = new(0.85f, 0.94f, 1.0f), Radius = 18, Intensity = 1.25f, Offset = new(0, 10.6f, 0) });
+        Add("gerbang_angin", "Gerbang Angin", "Wind Gate", PrefabCategory.Building, default,
+            P(PartShape.RoundBox, -4.0f, 3.4f, 0, 1.6f, 6.8f, 1.8f, marble),
+            P(PartShape.RoundBox, 4.0f, 3.4f, 0, 1.6f, 6.8f, 1.8f, marble),
+            P(PartShape.RoundBox, 0, 7.2f, 0, 10.6f, 1.2f, 1.6f, Teal));
+        s_list[^1] = WithLight(s_list[^1], new PointLight { Color = celestial, Radius = 16, Intensity = 1.45f, Offset = new(0, 6.8f, 0) });
+        Add("menara_angin", "Menara Angin", "Wind Tower", PrefabCategory.Building, new(1.6f, 4.8f, 1.6f),
+            P(PartShape.Cylinder, 0, 4.2f, 0, 2.4f, 8.4f, 2.4f, Stone),
+            P(PartShape.Sphere, 0, 8.6f, 0, 1.4f, 1.4f, 1.4f, celestial, emissive: 1.5f));
+        s_list[^1] = WithLight(new PrefabDef { Id = s_list[^1].Id, NameId = s_list[^1].NameId, NameEn = s_list[^1].NameEn, Category = s_list[^1].Category, Parts = s_list[^1].Parts, Collider = s_list[^1].Collider, CircleCollider = true },
+            new PointLight { Color = celestial, Radius = 15, Intensity = 1.3f, Offset = new(0, 8.2f, 0) });
+        Add("pondok_rimba", "Pondok Rimba", "Rainforest Shelter", PrefabCategory.Building, new(2.6f, 2.6f, 2.2f),
+            P(PartShape.RoundBox, 0, 1.8f, 0, 4.8f, 2.4f, 4.0f, Wood),
+            P(PartShape.Prism, 0, 3.8f, 0, 5.6f, 2.2f, 4.8f, WoodDark));
+        s_list[^1] = WithLight(s_list[^1], new PointLight { Color = Warm, Radius = 10, Intensity = 1.1f, Offset = new(0, 2.5f, 2.2f), Flicker = 0.15f });
+        Add("gua_kapur", "Gua Kapur", "Limestone Cave", PrefabCategory.Building, new(4.8f, 4.2f, 3.6f),
+            P(PartShape.Sphere, 0, 3.4f, 0, 11.4f, 7.6f, 8.4f, Stone, rough: 0.92f));
+        Add("halte_angkot", "Halte Angkot", "Angkot Shelter", PrefabCategory.Building, new(2.4f, 1.7f, 1.1f),
+            P(PartShape.RoundBox, 0, 1.4f, -0.8f, 4.8f, 2.6f, 0.2f, Blue),
+            P(PartShape.RoundBox, 0, 2.85f, 0, 5.2f, 0.25f, 2.2f, Yellow));
+        s_list[^1] = WithLight(s_list[^1], new PointLight { Color = Warm, Radius = 10, Intensity = 1.1f, Offset = new(0, 2.6f, 0.4f) });
+        Add("gerbang_balap", "Gerbang Balap", "Racing Start Gantry", PrefabCategory.Building, default,
+            P(PartShape.RoundBox, -5.8f, 3.2f, 0, 0.8f, 6.4f, 0.8f, Red),
+            P(PartShape.RoundBox, 5.8f, 3.2f, 0, 0.8f, 6.4f, 0.8f, Red),
+            P(PartShape.RoundBox, 0, 5.8f, 0, 12.6f, 1.1f, 0.8f, White));
+        Add("tambang_batu", "Tambang Batu", "Stone Quarry", PrefabCategory.Building, new(2.6f, 2.5f, 2.3f),
+            P(PartShape.RoundBox, 0, 1.1f, 0, 5.4f, 2.2f, 4.6f, Stone),
+            P(PartShape.Cylinder, 0, 3.4f, 0, 0.25f, 4.6f, 0.25f, WoodDark));
+        Add("pondok_penebang", "Pondok Penebang", "Woodcutter Lodge", PrefabCategory.Building, new(2.7f, 2.2f, 2.1f),
+            P(PartShape.RoundBox, 0, 1.4f, 0, 5.2f, 2.6f, 4.0f, Wood),
+            P(PartShape.Prism, 0, 3.3f, 0, 6.0f, 1.5f, 4.8f, Terracotta));
+        Add("api_unggun", "Api Unggun", "Survival Campfire", PrefabCategory.Light, new(0.75f, 0.8f, 0.75f),
+            P(PartShape.Cylinder, 0, 0.1f, 0, 1.4f, 0.2f, 1.4f, Stone),
+            P(PartShape.Cone, 0, 0.55f, 0, 0.55f, 0.9f, 0.55f, new Vector3(1f, 0.55f, 0.14f), emissive: 2.2f));
+        s_list[^1] = WithLight(new PrefabDef { Id = s_list[^1].Id, NameId = s_list[^1].NameId, NameEn = s_list[^1].NameEn, Category = s_list[^1].Category, Parts = s_list[^1].Parts, Collider = s_list[^1].Collider, CircleCollider = true },
+            new PointLight { Color = new(1.0f, 0.58f, 0.20f), Radius = 11, Intensity = 1.5f, Offset = new(0, 0.95f, 0), Flicker = 0.45f });
+        Add("kayu_tumbang", "Kayu Tumbang", "Fallen Log", PrefabCategory.Prop, new(1.4f, 0.5f, 0.45f),
+            P(PartShape.Cylinder, 0, 0.25f, 0, 0.45f, 3.0f, 0.45f, WoodDark, rz: 90));
+        Add("wajan_gorengan", "Wajan Gorengan", "Fritter Stall", PrefabCategory.Building, new(1.0f, 1.3f, 0.65f),
+            P(PartShape.RoundBox, 0, 0.5f, 0, 1.9f, 1.0f, 0.9f, Wood),
+            P(PartShape.Cylinder, 0.4f, 1.2f, 0, 0.8f, 0.3f, 0.8f, Dark),
+            P(PartShape.Cone, 0, 2.4f, 0, 2.8f, 0.5f, 2.8f, Red));
+        s_list[^1] = WithLight(s_list[^1], new PointLight { Color = new(1.0f, 0.68f, 0.25f), Radius = 7, Intensity = 1.0f, Offset = new(0.35f, 1.25f, 0), Flicker = 0.25f });
+        Add("pecahan_pusaka", "Pecahan Pusaka", "Heirloom Keris Shard", PrefabCategory.Gameplay, default,
+            P(PartShape.Cylinder, 0, 0.45f, 0, 0.8f, 0.9f, 0.8f, Stone),
+            P(PartShape.Cone, 0, 1.35f, 0, 0.2f, 0.8f, 0.2f, Yellow, emissive: 1.4f));
+        s_list[^1] = WithLight(s_list[^1], new PointLight { Color = new(1.0f, 0.85f, 0.35f), Radius = 9, Intensity = 1.35f, Offset = new(0, 1.3f, 0), Flicker = 0.2f });
+        Add("lampu_pasar_malam", "Lampu Pasar Malam", "Night Market Lights", PrefabCategory.Light, default,
+            P(PartShape.Cylinder, -4.5f, 2.2f, 0, 0.12f, 4.4f, 0.12f, Bamboo),
+            P(PartShape.Cylinder, 4.5f, 2.2f, 0, 0.12f, 4.4f, 0.12f, Bamboo),
+            P(PartShape.Sphere, 0, 3.6f, 0, 0.3f, 0.3f, 0.3f, Warm, emissive: 2.2f));
+        s_list[^1] = WithLight(s_list[^1], new PointLight { Color = new(1.0f, 0.82f, 0.52f), Radius = 16, Intensity = 1.55f, Offset = new(0, 3.8f, 0) });
+        Add("lapak_pasar_malam", "Lapak Pasar Malam", "Night Market Stall", PrefabCategory.Building, new(1.7f, 1.5f, 1.1f),
+            P(PartShape.RoundBox, 0, 0.5f, 0.35f, 3.2f, 1.0f, 1.0f, Blue),
+            P(PartShape.RoundBox, 0, 2.7f, 0, 3.8f, 0.2f, 2.6f, Yellow));
+        s_list[^1] = WithLight(s_list[^1], new PointLight { Color = Warm, Radius = 10, Intensity = 1.25f, Offset = new(0, 2.35f, 0.2f) });
+        Add("patung_silat", "Patung Latihan Silat", "Silat Training Dummy", PrefabCategory.Prop, new(0.45f, 1.0f, 0.45f),
+            P(PartShape.Cylinder, 0, 1.0f, 0, 0.3f, 1.9f, 0.3f, Wood));
+        s_list[^1] = new PrefabDef { Id = s_list[^1].Id, NameId = s_list[^1].NameId, NameEn = s_list[^1].NameEn, Category = s_list[^1].Category, Parts = s_list[^1].Parts, Collider = s_list[^1].Collider, CircleCollider = true };
+        Add("pembatas_balap", "Pembatas Ban Balap", "Racing Tire Barrier", PrefabCategory.Prop, new(1.1f, 0.45f, 0.4f),
+            P(PartShape.RoundBox, 0, 0.3f, 0, 2.2f, 0.6f, 0.7f, Red));
+        Add("lahan_bangun", "Lahan Bangun", "Construction Plot", PrefabCategory.Prop, default,
+            P(PartShape.RoundBox, 0, 0.6f, 0, 0.9f, 1.2f, 0.7f, Wood));
+        Add("pakis_hutan", "Pakis Hutan", "Rainforest Fern", PrefabCategory.Nature, default,
+            P(PartShape.Sphere, 0, 0.4f, 0, 1.7f, 0.8f, 1.7f, Leaf));
+        Add("angkot_balap", "Angkot Balap", "Racing Angkot", PrefabCategory.Vehicle, new(1.0f, 1.2f, 2.3f),
+            P(PartShape.RoundBox, 0, 1.05f, 0, 1.9f, 1.4f, 4.4f, White),
+            P(PartShape.RoundBox, 0, 1.45f, 0.3f, 1.94f, 0.5f, 3.4f, Dark));
+        Add("rumput_liar", "Rumput & Bunga Liar", "Wild Grass & Flowers", PrefabCategory.Nature, default,
+            P(PartShape.Sphere, 0, 0.25f, 0, 1.1f, 0.5f, 1.1f, Leaf));
+        Add("bunga_kampung", "Pot Bunga Kertas", "Bougainvillea Planter", PrefabCategory.Nature, new(0.42f, 0.7f, 0.42f),
+            P(PartShape.Cylinder, 0, 0.24f, 0, 0.7f, 0.48f, 0.7f, Terracotta),
+            P(PartShape.Sphere, 0, 0.95f, 0, 1.2f, 1.0f, 1.2f, Red));
+        Add("pulau_awan", "Pulau Awan Melayang", "Floating Cloud Islet", PrefabCategory.Nature, default,
+            P(PartShape.Cone, 0, -1.6f, 0, 4.4f, 3.8f, 4.4f, Stone, rx: 180),
+            P(PartShape.Sphere, 0, 0.3f, 0, 5.2f, 1.2f, 5.2f, Leaf));
+        Add("lentera_candi", "Lentera Batu Candi", "Temple Stone Lantern", PrefabCategory.Light, new(0.4f, 1.3f, 0.4f),
+            P(PartShape.RoundBox, 0, 0.9f, 0, 0.65f, 1.8f, 0.65f, Stone),
+            P(PartShape.Sphere, 0, 1.7f, 0, 0.28f, 0.35f, 0.28f, Warm, emissive: 2.2f));
+        s_list[^1] = WithLight(s_list[^1], new PointLight { Color = new(1.0f, 0.66f, 0.24f), Radius = 12, Intensity = 1.45f, Offset = new(0, 1.8f, 0), Flicker = 0.28f });
+        Add("lentera_langit", "Pilar Kristal Langit", "Celestial Crystal Pillar", PrefabCategory.Light, new(0.35f, 1.4f, 0.35f),
+            P(PartShape.Cylinder, 0, 1.1f, 0, 0.42f, 2.2f, 0.42f, marble),
+            P(PartShape.Sphere, 0, 2.55f, 0, 0.36f, 0.56f, 0.36f, celestial, emissive: 2.0f));
+        s_list[^1] = WithLight(s_list[^1], new PointLight { Color = celestial, Radius = 13, Intensity = 1.3f, Offset = new(0, 2.6f, 0) });
+        Add("dermaga_kayu", "Dermaga & Perahu", "Wooden Pier & Boat", PrefabCategory.Building, default,
+            P(PartShape.RoundBox, 0, 0.6f, 0, 2.6f, 0.16f, 7.2f, Wood),
+            P(PartShape.RoundBox, 2.65f, 0.25f, 1.2f, 1.4f, 0.55f, 4.2f, Blue));
+        s_list[^1] = WithLight(s_list[^1], new PointLight { Color = Warm, Radius = 11, Intensity = 1.25f, Offset = new(-0.72f, 2.7f, 3.55f), Flicker = 0.15f });
+
         // ---------------- Markers / characters ----------------
         s_list.Add(new PrefabDef
         {

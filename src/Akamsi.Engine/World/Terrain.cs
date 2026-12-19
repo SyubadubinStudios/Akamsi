@@ -15,25 +15,35 @@ public sealed class Terrain
     public float CellSize { get; }
     public float HalfExtent => (Size - 1) * CellSize * 0.5f;
     public float WaterLevel { get; }
+    public string Theme { get; }
     public float[] Heights { get; }
     public Vector3[] Colors { get; }
     public int Version { get; private set; }
 
-    private static readonly Vector3 Grass = new(0.42f, 0.62f, 0.28f);
-    private static readonly Vector3 GrassDry = new(0.58f, 0.62f, 0.32f);
-    private static readonly Vector3 Road = new(0.36f, 0.36f, 0.38f);
-    private static readonly Vector3 Dirt = new(0.62f, 0.48f, 0.33f);
-    private static readonly Vector3 Sand = new(0.86f, 0.78f, 0.58f);
-    private static readonly Vector3 Field = new(0.55f, 0.72f, 0.30f);
-    private static readonly Vector3 Mud = new(0.30f, 0.36f, 0.34f);
+    private static readonly Vector3 Grass = new(0.28f, 0.50f, 0.19f);
+    private static readonly Vector3 GrassDry = new(0.45f, 0.56f, 0.24f);
+    private static readonly Vector3 JungleMoss = new(0.16f, 0.37f, 0.15f);
+    private static readonly Vector3 JungleHumus = new(0.26f, 0.23f, 0.14f);
+    private static readonly Vector3 SkyTurf = new(0.24f, 0.55f, 0.24f);
+    private static readonly Vector3 SkyTurfGold = new(0.44f, 0.65f, 0.27f);
+    private static readonly Vector3 SkyCliff = new(0.76f, 0.74f, 0.67f);
+    private static readonly Vector3 KarstRock = new(0.60f, 0.58f, 0.53f);
+    private static readonly Vector3 VolcanicRock = new(0.36f, 0.35f, 0.34f);
+    private static readonly Vector3 StonePlaza = new(0.50f, 0.49f, 0.45f);
+    private static readonly Vector3 Konblok = new(0.64f, 0.61f, 0.56f);
+    private static readonly Vector3 Road = new(0.32f, 0.32f, 0.35f);
+    private static readonly Vector3 Dirt = new(0.54f, 0.41f, 0.27f);
+    private static readonly Vector3 Sand = new(0.84f, 0.75f, 0.54f);
+    private static readonly Vector3 Field = new(0.46f, 0.64f, 0.24f);
+    private static readonly Vector3 Mud = new(0.30f, 0.32f, 0.24f);
     private static readonly Vector3 Marble = new(0.94f, 0.93f, 0.90f);
-    private static readonly Vector3 Plaza = new(0.80f, 0.77f, 0.71f);
-    private static readonly Vector3 Asphalt = new(0.29f, 0.29f, 0.31f);
-    private static readonly Vector3 Rock = new(0.55f, 0.45f, 0.38f);
+    private static readonly Vector3 Plaza = new(0.78f, 0.74f, 0.67f);
+    private static readonly Vector3 Asphalt = new(0.24f, 0.25f, 0.28f);
+    private static readonly Vector3 Rock = new(0.52f, 0.46f, 0.40f);
     private static readonly Vector3 DesertSand = new(0.84f, 0.72f, 0.53f);
     private static readonly Vector3 DesertRock = new(0.60f, 0.48f, 0.40f);
     private static readonly Vector3 CityGround = new(0.72f, 0.68f, 0.62f);
-    private static readonly Vector3 WaterBlue = new(0.25f, 0.45f, 0.55f);
+    private static readonly Vector3 WaterBlue = new(0.22f, 0.42f, 0.48f);
 
     /// <summary>The real-world data this terrain was built from (null for procedural kampung terrain).</summary>
     public GeoData? Geo { get; private set; }
@@ -46,6 +56,7 @@ public sealed class Terrain
         Size = Math.Clamp(s.Size, 16, 1024);
         CellSize = Math.Clamp(s.CellSize, 0.25f, 8f);
         WaterLevel = s.WaterLevel;
+        Theme = s.Theme;
         Heights = new float[Size * Size];
         Colors = new Vector3[Size * Size];
         Generate(s);
@@ -54,22 +65,117 @@ public sealed class Terrain
     public void Generate(TerrainSettings s)
     {
         var noise = new float[Size * Size];
+        var detail = new float[Size * Size];
         NativeKernels.FbmHeightmap(noise, Size, Size, s.Seed, 0.035f * CellSize, 5);
+        NativeKernels.FbmHeightmap(detail, Size, Size, s.Seed + 911u, 0.13f * CellSize, 4);
         float half = HalfExtent;
         bool night = s.Theme == "horror";
+        bool nusantara = s.Theme == "nusantara";
+        bool rimba = s.Theme == "rimba";
+        bool langit = s.Theme == "langit";
+        bool pasar = s.Theme == "pasar";
+
         for (int z = 0; z < Size; z++)
         for (int x = 0; x < Size; x++)
         {
             int i = z * Size + x;
             float wx = x * CellSize - half, wz = z * CellSize - half;
-            float r = MathF.Sqrt(wx * wx + wz * wz);
-            float hillMask = Akamsi.Core.MathX.SmoothStep(s.FlatRadius, s.FlatRadius + 30f, r);
             float n = noise[i];
-            float gentle = (n - 0.5f) * 0.6f;
-            Heights[i] = gentle + hillMask * n * s.HillHeight * 2.2f;
-            Vector3 g = Vector3.Lerp(Grass, GrassDry, Math.Clamp((n - 0.35f) * 2.2f, 0, 1));
-            if (night) g *= new Vector3(0.75f, 0.8f, 0.78f);
-            Colors[i] = g;
+            float d = detail[i];
+
+            if (langit)
+            {
+                // Sculpted elevated floating sky-island plateaus connected by elevated land-bridges above a Cloud Sea!
+                float mCenter = 1f - Akamsi.Core.MathX.SmoothStep(21f, 30f, MathF.Sqrt((wx * 1.15f) * (wx * 1.15f) + (wz + 6f) * (wz + 6f)));
+                float mEast   = 1f - Akamsi.Core.MathX.SmoothStep(16.5f, 23.5f, MathF.Sqrt((wx - 40f) * (wx - 40f) + wz * wz));
+                float mWest   = 1f - Akamsi.Core.MathX.SmoothStep(16.5f, 23.5f, MathF.Sqrt((wx + 40f) * (wx + 40f) + wz * wz));
+                float mNorth  = 1f - Akamsi.Core.MathX.SmoothStep(16.5f, 23.5f, MathF.Sqrt(wx * wx + (wz - 44f) * (wz - 44f)));
+                float mBrE = BridgeMask(wx, wz, 0, -10, 40, 0, 4.6f, 8.6f);
+                float mBrW = BridgeMask(wx, wz, 0, -10, -40, 0, 4.6f, 8.6f);
+                float mBrN = BridgeMask(wx, wz, 0, -10, 0, 44, 4.6f, 8.6f);
+                float island = MathF.Max(MathF.Max(mCenter, mEast), MathF.Max(MathF.Max(mWest, mNorth), MathF.Max(mBrE, MathF.Max(mBrW, mBrN))));
+                float plateauY = 2.2f + (n - 0.5f) * 0.55f + (d - 0.5f) * 0.22f;
+                float abyssY = -2.2f + (n - 0.5f) * 0.4f;
+                Heights[i] = Akamsi.Core.MathX.Lerp(abyssY, plateauY, island);
+            }
+            else
+            {
+                float r = MathF.Sqrt(wx * wx + wz * wz);
+                float hillMask = Akamsi.Core.MathX.SmoothStep(s.FlatRadius, s.FlatRadius + 30f, r);
+                float gentle = (n - 0.5f) * 0.55f + (d - 0.5f) * 0.16f;
+                float h = gentle + hillMask * n * s.HillHeight * 2.2f;
+                // Legenda Nusantara: gentle slope down to golden Pantai Selatan southern coast (z < -48)
+                if (nusantara && wz < -46f)
+                {
+                    float coast = Akamsi.Core.MathX.SmoothStep(-46f, -64f, wz);
+                    h = Akamsi.Core.MathX.Lerp(h, WaterLevel - 0.55f, coast);
+                }
+                Heights[i] = h;
+            }
+        }
+
+        // Second pass: biome-rich, slope-aware & shoreline-aware natural ground coloration!
+        for (int z = 0; z < Size; z++)
+        for (int x = 0; x < Size; x++)
+        {
+            int i = z * Size + x;
+            float wx = x * CellSize - half, wz = z * CellSize - half;
+            float h = Heights[i];
+            float n = noise[i];
+            float d = detail[i];
+            int xl = Math.Max(0, x - 1), xr = Math.Min(Size - 1, x + 1);
+            int zd = Math.Max(0, z - 1), zu = Math.Min(Size - 1, z + 1);
+            float slope = (MathF.Abs(Heights[z * Size + xr] - Heights[z * Size + xl]) + MathF.Abs(Heights[zu * Size + x] - Heights[zd * Size + x])) / (2f * CellSize);
+
+            Vector3 col;
+            if (langit)
+            {
+                col = Vector3.Lerp(SkyTurf, SkyTurfGold, Math.Clamp(n * 0.7f + d * 0.45f - 0.15f, 0, 1));
+                float cliff = Akamsi.Core.MathX.SmoothStep(0.18f, 0.52f, slope);
+                col = Vector3.Lerp(col, Vector3.Lerp(SkyCliff, SkyCliff * 0.82f, d), cliff);
+                if (h < WaterLevel + 0.35f) col = Vector3.Lerp(SkyCliff * 0.78f, col, Akamsi.Core.MathX.SmoothStep(WaterLevel - 0.4f, WaterLevel + 0.35f, h));
+            }
+            else if (nusantara)
+            {
+                col = Vector3.Lerp(JungleMoss, Grass, Math.Clamp(n * 0.85f + d * 0.35f - 0.18f, 0, 1));
+                float humus = Akamsi.Core.MathX.SmoothStep(0.58f, 0.82f, d) * (1f - Akamsi.Core.MathX.SmoothStep(2.0f, 5.5f, h));
+                col = Vector3.Lerp(col, JungleHumus, humus * 0.42f);
+                float rock = Akamsi.Core.MathX.SmoothStep(0.26f, 0.62f, slope);
+                col = Vector3.Lerp(col, Vector3.Lerp(VolcanicRock, JungleMoss * 0.85f, d * 0.4f), rock);
+                if (wz < -42f || h < WaterLevel + 0.85f)
+                {
+                    float beach = MathF.Max(Akamsi.Core.MathX.SmoothStep(-42f, -54f, wz) * 0.85f, 1f - Akamsi.Core.MathX.SmoothStep(WaterLevel - 0.1f, WaterLevel + 0.85f, h));
+                    col = Vector3.Lerp(col, Vector3.Lerp(Sand, Sand * 0.86f, d), Math.Clamp(beach, 0, 1));
+                }
+            }
+            else if (rimba)
+            {
+                col = Vector3.Lerp(JungleMoss, new Vector3(0.32f, 0.52f, 0.18f), Math.Clamp(n * 0.75f + d * 0.45f - 0.15f, 0, 1));
+                float loam = Akamsi.Core.MathX.SmoothStep(0.55f, 0.82f, d);
+                col = Vector3.Lerp(col, JungleHumus, loam * 0.38f);
+                float karst = Akamsi.Core.MathX.SmoothStep(0.24f, 0.58f, slope);
+                col = Vector3.Lerp(col, Vector3.Lerp(KarstRock, JungleMoss, 0.25f * d), karst);
+                float shore = 1f - Akamsi.Core.MathX.SmoothStep(WaterLevel - 0.05f, WaterLevel + 0.75f, h);
+                col = Vector3.Lerp(col, Vector3.Lerp(Mud, Sand * 0.85f, d), shore * 0.85f);
+            }
+            else if (pasar)
+            {
+                col = Vector3.Lerp(new Vector3(0.23f, 0.44f, 0.17f), new Vector3(0.38f, 0.55f, 0.22f), Math.Clamp(n * 0.7f + d * 0.4f - 0.12f, 0, 1));
+                float rock = Akamsi.Core.MathX.SmoothStep(0.30f, 0.65f, slope);
+                col = Vector3.Lerp(col, Rock, rock * 0.75f);
+                float shore = 1f - Akamsi.Core.MathX.SmoothStep(WaterLevel - 0.05f, WaterLevel + 0.65f, h);
+                col = Vector3.Lerp(col, Sand * 0.85f, shore * 0.75f);
+            }
+            else
+            {
+                col = Vector3.Lerp(Grass, GrassDry, Math.Clamp(n * 0.85f + d * 0.35f - 0.22f, 0, 1));
+                float rock = Akamsi.Core.MathX.SmoothStep(0.28f, 0.65f, slope);
+                col = Vector3.Lerp(col, Rock, rock * 0.70f);
+                float shore = 1f - Akamsi.Core.MathX.SmoothStep(WaterLevel - 0.05f, WaterLevel + 0.60f, h);
+                col = Vector3.Lerp(col, Sand, shore * 0.70f);
+                if (night) col *= new Vector3(0.75f, 0.80f, 0.78f);
+            }
+            Colors[i] = col;
         }
         Geo = GeoData.Load(s.GeoSource);
         Buildings = [.. (Geo?.Buildings ?? []).Where(b => !Excluded(b, s.ExcludeRings)), .. s.Buildings];
@@ -77,6 +183,15 @@ public sealed class Terrain
         foreach (var a in s.Areas) PaintArea(a.Kind, a.Ring, a.FlattenTo);
         foreach (var p in s.Paths) Paint(p);
         Version++;
+    }
+
+    private static float BridgeMask(float wx, float wz, float ax, float az, float bx, float bz, float innerHalfW, float outerHalfW)
+    {
+        float abx = bx - ax, abz = bz - az;
+        float lenSq = MathF.Max(abx * abx + abz * abz, 1e-4f);
+        float t = Math.Clamp(((wx - ax) * abx + (wz - az) * abz) / lenSq, 0f, 1f);
+        float dx = wx - (ax + abx * t), dz = wz - (az + abz * t);
+        return 1f - Akamsi.Core.MathX.SmoothStep(innerHalfW, outerHalfW, MathF.Sqrt(dx * dx + dz * dz));
     }
 
     private static bool Excluded(GeoBuilding b, List<float[]> rings)
@@ -89,8 +204,9 @@ public sealed class Terrain
 
     private static Vector3 KindColor(string kind) => kind switch
     {
-        "road" => Road, "dirt" => Dirt, "sand" => DesertSand, "field" => Field, "water" => WaterBlue, "marble" => Marble,
-        "plaza" or "jamarat" => Plaza, "haram" or "haram_courtyard" or "landmark_floor" => Marble, "asphalt" => Asphalt, "rock" => Rock, "grass" => Grass, "parking" => Asphalt * 1.15f, _ => Dirt,
+        "road" => Road, "race_road" => Asphalt, "dirt" => Dirt, "sand" => DesertSand, "field" => Field, "water" => WaterBlue, "marble" => Marble,
+        "plaza" or "jamarat" => Plaza, "stone_plaza" => StonePlaza, "konblok" => Konblok,
+        "haram" or "haram_courtyard" or "landmark_floor" => Marble, "asphalt" => Asphalt, "rock" => Rock, "grass" => Grass, "parking" => Asphalt * 1.15f, _ => Dirt,
     };
 
     /// <summary>Real heights (SRTM) replace the noise; the theme picks desert or city ground; OSM areas and lines are painted.</summary>
@@ -133,6 +249,7 @@ public sealed class Terrain
         if (ring.Length < 6) return;
         Vector3 color = KindColor(kind);
         bool isMarble = kind is "marble" or "haram" or "haram_courtyard" or "landmark_floor";
+        bool isPaved = kind is "stone_plaza" or "konblok" or "plaza";
         float minX = float.MaxValue, maxX = float.MinValue, minZ = float.MaxValue, maxZ = float.MinValue;
         for (int k = 0; k < ring.Length; k += 2)
         {
@@ -167,6 +284,16 @@ public sealed class Terrain
                 float gzMod = MathF.Abs(((wz % 6f) + 6f) % 6f - 3f);
                 bool seam = gxMod > 2.82f || gzMod > 2.82f;
                 Colors[i] = seam ? color * 0.94f : color;
+            }
+            else if (isPaved)
+            {
+                // Authentic Indonesian paving blocks / Javanese flagstone subtle checker & joint variation
+                int gx = i % Size, gz = i / Size;
+                float wx = gx * CellSize - half, wz = gz * CellSize - half;
+                float tile = kind == "stone_plaza" ? 2.5f : 2.0f;
+                int tx = (int)MathF.Floor(wx / tile), tz = (int)MathF.Floor(wz / tile);
+                float tone = ((tx + tz) & 1) == 0 ? 1.03f : 0.94f;
+                Colors[i] = color * tone;
             }
             else Colors[i] = color;
 
@@ -236,19 +363,46 @@ public sealed class Terrain
         int minZ = Math.Max(0, (int)((MathF.Min(a.Y, b.Y) - hw - 2 + half) / CellSize));
         int maxZ = Math.Min(Size - 1, (int)((MathF.Max(a.Y, b.Y) + hw + 2 + half) / CellSize));
         Vector2 ab = b - a;
-        float abLenSq = MathF.Max(ab.LengthSquared(), 1e-4f);
+        float abLen = MathF.Max(ab.Length(), 1e-4f);
+        float abLenSq = abLen * abLen;
+        bool isRiver = p.Kind == "water";
+        bool isRace = p.Kind == "race_road";
+        bool isRoad = p.Kind is "road" or "asphalt" or "race_road";
+        float margin = isRiver ? 2.6f : 1.3f;
         for (int z = minZ; z <= maxZ; z++)
         for (int x = minX; x <= maxX; x++)
         {
             Vector2 w = new(x * CellSize - half, z * CellSize - half);
             float t = Math.Clamp(Vector2.Dot(w - a, ab) / abLenSq, 0, 1);
             float d = Vector2.Distance(w, a + ab * t);
-            if (d > hw + 1.2f) continue;
+            if (d > hw + margin) continue;
             float k = 1f - Akamsi.Core.MathX.SmoothStep(hw - 0.4f, hw + 1.2f, d);
             int i = z * Size + x;
-            Colors[i] = Vector3.Lerp(Colors[i], color, k);
-            if (p.Kind == "water") Heights[i] = Akamsi.Core.MathX.Lerp(Heights[i], WaterLevel - 0.8f, k);
-            else if (flatten) Heights[i] = Akamsi.Core.MathX.Lerp(Heights[i], Heights[i] * 0.3f, k * 0.8f);
+            if (isRiver)
+            {
+                // Carved natural riverbed with wet sandy/pebble embankment along both shores!
+                float bank = 1f - Akamsi.Core.MathX.SmoothStep(hw - 0.2f, hw + margin, d);
+                Colors[i] = Vector3.Lerp(Colors[i], Vector3.Lerp(Sand * 0.82f, Mud, 0.45f), bank * 0.85f);
+                Colors[i] = Vector3.Lerp(Colors[i], color, k);
+                Heights[i] = Akamsi.Core.MathX.Lerp(Heights[i], WaterLevel - 1.05f, k);
+            }
+            else
+            {
+                Vector3 c = color;
+                if (isRace)
+                {
+                    // Crisp racing asphalt + red/white track edge shoulder + dashed white center lane!
+                    float along = t * abLen;
+                    if (d < 0.35f && ((int)(along * 0.35f) & 1) == 0) c = new Vector3(0.86f, 0.84f, 0.78f);
+                    else if (d > hw - 0.75f && d <= hw + 0.15f) c = ((int)(along * 0.5f) & 1) == 0 ? new Vector3(0.80f, 0.22f, 0.18f) : new Vector3(0.88f, 0.86f, 0.82f);
+                }
+                else if (isRoad && d > hw - 0.55f && d <= hw + 0.25f)
+                {
+                    c = Vector3.Lerp(color, Plaza * 0.78f, 0.55f); // light concrete roadside shoulder curb
+                }
+                Colors[i] = Vector3.Lerp(Colors[i], c, k);
+                if (flatten && Theme != "langit") Heights[i] = Akamsi.Core.MathX.Lerp(Heights[i], Heights[i] * 0.3f, k * 0.8f);
+            }
         }
     }
 

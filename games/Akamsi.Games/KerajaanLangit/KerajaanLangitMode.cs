@@ -24,10 +24,10 @@ public sealed class KerajaanLangitMode : IGameMode
     private static readonly Building[] Kinds =
     [
         new("sawah", "sawah", "Sawah Terasering", "Rice Terrace", 0, 4, 0, "padi", 0.5f, 0),
-        new("penebang", "rumah_kampung", "Pondok Penebang", "Woodcutter", 4, 2, 0, "kayu", 0.35f, 1),
-        new("tambang", "batu", "Tambang Batu", "Quarry", 4, 4, 0, "batu", 0.3f, 1),
+        new("penebang", "pondok_penebang", "Pondok Penebang", "Woodcutter", 4, 2, 0, "kayu", 0.35f, 1),
+        new("tambang", "tambang_batu", "Tambang Batu", "Quarry", 4, 4, 0, "batu", 0.3f, 1),
         new("joglo", "rumah_joglo", "Rumah Joglo", "Joglo House", 8, 8, 4, "", 0, 5),
-        new("menara", "tiang_pinang", "Menara Angin", "Wind Tower", 6, 10, 8, "", 0, 0),
+        new("menara", "menara_angin", "Menara Angin", "Wind Tower", 6, 10, 8, "", 0, 0),
     ];
     private static readonly (string Key, Vector3 Center, string Id, string En)[] Islands =
     [
@@ -62,25 +62,71 @@ public sealed class KerajaanLangitMode : IGameMode
         {
             Name = "Kerajaan Langit", Author = "Syubadubin Studios", Genre = "Fantasy Strategy",
             Description = "Pulau-pulau di atas awan.",
-            Environment = { TimeOfDay = 8.5f, TimeFlows = false, Sky = SkyPreset.Pagi, FogDensity = 0.016f },
-            Terrain = { Size = 140, Seed = 9090, HillHeight = 3f, FlatRadius = 60, Theme = "kampung", WaterLevel = -0.5f },
+            Environment = { TimeOfDay = 8.8f, TimeFlows = false, Sky = SkyPreset.Pagi, FogDensity = 0.0075f },
+            Terrain = { Size = 140, Seed = 9090, HillHeight = 3f, FlatRadius = 60, Theme = "langit", WaterLevel = -0.35f },
         };
+        // Royal marble terrace under Istana Langit & Wind Gate plaza
+        d.Terrain.Areas.Add(new TerrainArea { Kind = "marble", Ring = RectRing(0, -18, 12, 11), FlattenTo = float.NaN });
+        d.Terrain.Areas.Add(new TerrainArea { Kind = "marble", Ring = RectRing(0, 14, 7.5f, 6.5f), FlattenTo = float.NaN });
         d.Put("spawn_player", 0, -10);
-        d.Put("rumah_joglo", 0, -24, 0, 1.6f, T("Istana Langit", "Sky Palace")).Prop("place", "istana");
+        d.Put("istana_langit", 0, -24, 0, 1f, T("Istana Langit", "Sky Palace")).Prop("place", "istana");
+        d.Put("lentera_langit", -7.5f, -16); d.Put("lentera_langit", 7.5f, -16);
+        d.Put("lentera_langit", -5.5f, 10); d.Put("lentera_langit", 5.5f, 10);
+        d.Put("bunga_kampung", -8.5f, -19); d.Put("bunga_kampung", 8.5f, -19);
+        d.Put("bunga_kampung", -6.5f, -12); d.Put("bunga_kampung", 6.5f, -12);
         d.Put("npc", 4, -14, MathF.PI, 1, "Patih Bayu").Prop("character", "patih_bayu");
-        d.Put("papan_info", 0, 14, MathF.PI, 1.2f, T("Lahan Gerbang Angin", "Wind Gate Plot")).Prop("place", "gerbang").Prop("interact", "Use");
+        d.Put("lahan_bangun", 0, 14, MathF.PI, 1.15f, T("Lahan Gerbang Angin", "Wind Gate Plot")).Prop("place", "gerbang").Prop("interact", "Use");
         foreach (var (key, c, nid, _) in Islands)
         {
-            d.Road(0, -10, c.X, c.Z, 3, "dirt");
+            d.Road(0, -10, c.X, c.Z, 4.2f, "plaza");
+            // Glowing celestial crystal pillars lining the sky-island causeways!
+            Vector3 mid1 = Vector3.Lerp(new Vector3(0, 0, -10), c, 0.48f);
+            Vector3 mid2 = Vector3.Lerp(new Vector3(0, 0, -10), c, 0.68f);
+            Vector3 perp = Vector3.Normalize(new Vector3(-(c.Z + 10), 0, c.X)) * 3.2f;
+            d.Put("lentera_langit", mid1.X + perp.X, mid1.Z + perp.Z);
+            d.Put("lentera_langit", mid1.X - perp.X, mid1.Z - perp.Z);
+            d.Put("lentera_langit", mid2.X + perp.X, mid2.Z + perp.Z);
+            d.Put("lentera_langit", mid2.X - perp.X, mid2.Z - perp.Z);
             d.Put("spanduk", c.X, c.Z, MathF.Atan2(-c.X, -c.Z), 1, nid);
+            d.Put("bunga_kampung", c.X + 2.6f, c.Z + 1.8f);
             for (int i = 0; i < 4; i++)
             {
                 float a = i / 4f * MathF.Tau + 0.4f;
-                d.Put("papan_info", c.X + MathF.Cos(a) * 9, c.Z + MathF.Sin(a) * 9, a, 0.8f, T("Lahan Kosong", "Empty Plot")).Prop("plot", key).Prop("interact", "Use");
+                d.Put("lahan_bangun", c.X + MathF.Cos(a) * 9, c.Z + MathF.Sin(a) * 9, a, 1f, T("Lahan Kosong", "Empty Plot")).Prop("plot", key).Prop("interact", "Use");
             }
+            // Lush island-edge greenery & wildflower tufts safely on each plateau!
+            for (int i = 0; i < 6; i++)
+            {
+                float a = i / 6f * MathF.Tau + 0.15f;
+                float r = 13.5f + (i % 2) * 1.5f;
+                d.Put(i % 2 == 0 ? "rumput_liar" : "pakis_hutan", c.X + MathF.Cos(a) * r, c.Z + MathF.Sin(a) * r, a, 1.1f);
+            }
+            d.Put("pohon_mangga", c.X + (c.X >= 0 ? 14f : -14f), c.Z + 6f, 0.5f, 1.05f);
+            d.Put("pohon_kelapa", c.X + (c.X >= 0 ? 12f : -12f), c.Z - 9f, 1.2f, 1.0f);
         }
-        d.Scatter("pohon_kelapa", 12, 50, 68, 31, 0.9f, 1.3f, 0);
-        d.Scatter("semak", 20, 14, 66, 32, 0.8f, 1.3f, 2);
+        // Central Royal Island meadow grass & palms
+        for (int i = 0; i < 12; i++)
+        {
+            float a = i / 12f * MathF.Tau;
+            d.Put(i % 2 == 0 ? "rumput_liar" : "pakis_hutan", MathF.Cos(a) * 16f, -6f + MathF.Sin(a) * 18f, a, 1.1f);
+        }
+        d.Put("pohon_kelapa", -14, -22, 0.4f, 1.1f);
+        d.Put("pohon_kelapa", 14, -22, 2.2f, 1.1f);
+        d.Put("pohon_mangga", -15, 6, 1.0f, 1.1f);
+        d.Put("pohon_mangga", 15, 6, 2.6f, 1.1f);
+        // Sculpted floating sky-rock islets hovering in the clouds around the horizon!
+        (float X, float Y, float Z, float Sc)[] floaters =
+        [
+            ( 64,  6.2f,  18, 1.5f), ( 56,  4.8f, -24, 1.3f), ( 34,  7.5f,  46, 1.6f),
+            (-34,  7.2f,  46, 1.5f), (-62,  5.5f,  20, 1.4f), (-56,  4.5f, -24, 1.3f),
+            ( 26,  5.2f, -44, 1.4f), (-26,  6.0f, -44, 1.5f), ( 68,  9.0f,  -4, 1.7f),
+            (  0,  8.5f,  72, 1.8f),
+        ];
+        for (int i = 0; i < floaters.Length; i++)
+        {
+            var fl = floaters[i];
+            d.Add("pulau_awan", new Vector3(fl.X, fl.Y, fl.Z), i * 0.9f, fl.Sc, "Pulau Awan").Prop("noSnap", "1");
+        }
         d.StoryNotes.Add("Kerajaan Langit: strategi santai tanpa perang; tantangannya badai angin.");
         return d;
     }
@@ -90,7 +136,7 @@ public sealed class KerajaanLangitMode : IGameMode
         s.Characters.Add(new CharacterDef
         {
             Id = "patih_bayu", Name = "Patih Bayu", Title = new("Penasihat Kerajaan", "Royal Advisor"), Personality = Personality.Penolong, Kind = AgentKind.Villager,
-            Look = Look(0x2E3F7A, 0xEFE8D6, HairStyle.Peci, OutfitStyle.Batik, BodyShape.Tall, 2, 4, 0xC99A1E),
+            Look = Look(0x2E3F7A, 0xEFE8D6, HairStyle.Blangkon, OutfitStyle.Batik, BodyShape.Tall, 2, 4, 0xC99A1E, 6),
             Lines = [new("Sawah memberi padi, padi memberi rakyat tenaga. Mulailah dari sana, Paduka.", "Rice terraces give padi, padi feeds the people. Start there, Your Highness.")],
             Persona = "Penasihat kerajaan yang tenang dan bijak, gemar perumpamaan angin.",
         });
@@ -116,6 +162,7 @@ public sealed class KerajaanLangitMode : IGameMode
         foreach (var (id, e) in s.BySceneId)
         {
             var o = s.Scene.Find(id);
+            if (o?.Prefab == "pulau_awan" && s.World.Has<Renderable>(e)) s.World.Get<Renderable>(e).Bob = 0.28f;
             if (o?.Properties.GetValueOrDefault("plot") is not { } key) continue;
             _plots.Add(new Plot { Marker = e, At = o.Position, Island = Array.FindIndex(Islands, i => i.Key == key) });
         }
@@ -193,7 +240,7 @@ public sealed class KerajaanLangitMode : IGameMode
             if (_stock[0] < 30 || _stock[1] < 30 || _stock[2] < 20) { s.ShowToast(T("Butuh 30 padi, 30 kayu, 20 batu.", "Needs 30 padi, 30 wood, 20 stone.")); return true; }
             _stock[0] -= 30; _stock[1] -= 30; _stock[2] -= 20;
             _gateBuilt = true;
-            s.SpawnPrefab("gapura", s.World.Get<Transform>(target).Position + new Vector3(0, 0, 4), MathF.PI);
+            s.SpawnPrefab("gerbang_angin", s.World.Get<Transform>(target).Position + new Vector3(0, 0, 4), MathF.PI);
             s.Quests.Advance(Q, 1, onlyStage: 4);
             s.World.Query<CharacterBody, Actor>((Entity e, ref CharacterBody b, ref Actor a) => { if (a.Faction != Faction.Ghost) CharacterMotor.PlayEmote(ref b, Emotes.Cheer, 3f); });
             return true;

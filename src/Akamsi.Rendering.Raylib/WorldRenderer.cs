@@ -258,7 +258,9 @@ public sealed unsafe class WorldRenderer : IDisposable
             if (_a.InstLocs.Wind >= 0)
             {
                 var pdef = PrefabCatalog.Get(prefab);
-                bool sways = pdef.Category == PrefabCategory.Nature && !pdef.Id.StartsWith("batu", StringComparison.Ordinal);
+                bool sways = pdef.Category == PrefabCategory.Nature
+                    && !pdef.Id.StartsWith("batu", StringComparison.Ordinal)
+                    && pdef.Id is not ("kolam" or "api_liar" or "kayu_tumbang" or "sawah" or "pulau_awan");
                 Raylib.SetShaderValue(_a.LitInstanced, _a.InstLocs.Wind, sways ? baseWind : 0f, ShaderUniformDataType.Float);
             }
             fixed (Matrix4x4* p = _instanceBuffer) Raylib.DrawMeshInstanced(_a.PrefabMeshes[prefab], inst, p, list.Count);
@@ -277,11 +279,23 @@ public sealed unsafe class WorldRenderer : IDisposable
         var lmat = _a.LitMaterial;
         lmat.Maps[(int)MaterialMapIndex.Albedo].Color = Color.White;
 
-        // ---- water ----
-        float waterSize = terrain.HalfExtent * 2.6f;
-        Raylib.SetShaderValue(_a.Lit, _a.Locs.Alpha, 0.82f, ShaderUniformDataType.Float);
-        Raylib.DrawMesh(_water, lmat, Matrix4x4.Transpose(Matrix4x4.CreateScale(waterSize, 1, waterSize) * Matrix4x4.CreateTranslation(0, terrain.WaterLevel + MathF.Sin(_time * 0.6f) * 0.03f, 0)));
-        Raylib.SetShaderValue(_a.Lit, _a.Locs.Alpha, 1f, ShaderUniformDataType.Float);
+        // ---- living water or celestial cloud sea ----
+        bool isCloudSea = terrain.Theme == "langit";
+        float waterSize = terrain.HalfExtent * (isCloudSea ? 4.8f : 2.8f);
+        var wl = _a.WaterLocs;
+        Raylib.SetShaderValue(_a.Water, wl.ViewPos, Camera.Position, ShaderUniformDataType.Vec3);
+        Raylib.SetShaderValue(_a.Water, wl.SunDir, env.SunDirection, ShaderUniformDataType.Vec3);
+        Raylib.SetShaderValue(_a.Water, wl.SunColor, env.SunColor, ShaderUniformDataType.Vec3);
+        Raylib.SetShaderValue(_a.Water, wl.SkyTop, env.SkyTop, ShaderUniformDataType.Vec3);
+        Raylib.SetShaderValue(_a.Water, wl.SkyHorizon, env.SkyHorizon, ShaderUniformDataType.Vec3);
+        Raylib.SetShaderValue(_a.Water, wl.FogColor, env.FogColor, ShaderUniformDataType.Vec3);
+        Raylib.SetShaderValue(_a.Water, wl.FogDensity, env.FogDensity, ShaderUniformDataType.Float);
+        Raylib.SetShaderValue(_a.Water, wl.Time, _time, ShaderUniformDataType.Float);
+        Raylib.SetShaderValue(_a.Water, wl.Daylight, env.Daylight, ShaderUniformDataType.Float);
+        Raylib.SetShaderValue(_a.Water, wl.CloudSea, isCloudSea ? 1f : 0f, ShaderUniformDataType.Float);
+        float waterY = terrain.WaterLevel + (isCloudSea ? 0f : MathF.Sin(_time * 0.6f) * 0.03f);
+        Raylib.DrawMesh(_water, _a.WaterMaterial, Matrix4x4.Transpose(Matrix4x4.CreateScale(waterSize, 1, waterSize) * Matrix4x4.CreateTranslation(0, waterY, 0)));
+        Stats.DrawCalls++;
 
         // ---- blob shadows (cheap, stylized contact shadows) ----
         Rlgl.DisableDepthMask();
@@ -292,6 +306,9 @@ public sealed unsafe class WorldRenderer : IDisposable
             float r = b.Radius * 1.25f / (1 + height * 0.4f);
             Raylib.DrawCylinder(new Vector3(t.Position.X, ground + 0.03f, t.Position.Z), r, r, 0.01f, 14, new Color(0, 0, 0, (int)(90 * env.Daylight + 30)));
         });
+
+        // ---- living ambient world life (fireflies, sunlit pollen/butterflies, wind wisps & soaring birds!) ----
+        if (!geoScene && _a.Quality != QualityLevel.Low) DrawAmbientLife(terrain, env);
         Rlgl.EnableDepthMask();
 
         // ---- rain ----
@@ -314,6 +331,78 @@ public sealed unsafe class WorldRenderer : IDisposable
             Raylib.DrawCircle3D(t.Position + new Vector3(0, 0.05f, 0), 1.6f, Vector3.UnitX, 90, new Color(245, 197, 66, 255));
         }
         Raylib.EndMode3D();
+    }
+
+    private void DrawAmbientLife(Terrain terrain, EnvironmentState env)
+    {
+        Vector3 anchor = Camera.Target;
+        bool isLangit = terrain.Theme == "langit";
+        bool isNusantara = terrain.Theme == "nusantara";
+        bool isRimba = terrain.Theme == "rimba";
+        bool warmFireflies = env.IsNight || isNusantara || env.Daylight < 0.45f;
+
+        // 1. Floating atmospheric motes (golden-emerald fireflies at dusk/night/sacred forest, sunlit pollen or crystal wind wisps by day!)
+        int count = isLangit ? 26 : 22;
+        for (int i = 0; i < count; i++)
+        {
+            float fi = i * 2.39996f;
+            float ring = 4f + (i % 7) * 3.8f;
+            float speed = isLangit ? 0.36f : 0.16f;
+            float ang = fi + _time * speed * (i % 2 == 0 ? 1f : -0.7f);
+            float wx = anchor.X + MathF.Cos(ang) * ring + (isLangit ? ((_time * 3.2f + i * 7f) % 34f - 17f) : 0f);
+            float wz = anchor.Z + MathF.Sin(ang) * ring;
+            float ground = terrain.HeightAt(wx, wz);
+            float wy = MathF.Max(ground, terrain.WaterLevel) + 0.7f + (i % 5) * 0.65f + MathF.Sin(_time * (1.8f + (i % 3) * 0.6f) + fi) * 0.35f;
+            float pulse = 0.55f + 0.45f * MathF.Sin(_time * (3.0f + (i % 4)) + fi * 2f);
+            Color c;
+            float rad;
+            if (isLangit)
+            {
+                c = i % 2 == 0 ? new Color(180, 248, 255, (int)(165 * pulse)) : new Color(255, 240, 175, (int)(155 * pulse));
+                rad = 0.085f;
+                // Subtle horizontal wind streak on celestial motes
+                Raylib.DrawLine3D(new Vector3(wx, wy, wz), new Vector3(wx - 0.65f, wy, wz - 0.18f), new Color(c.R, c.G, c.B, (int)(c.A * 0.55f)));
+            }
+            else if (warmFireflies)
+            {
+                c = (isNusantara && i % 3 == 0)
+                    ? new Color(120, 255, 190, (int)(225 * pulse))
+                    : new Color(255, 224, 110, (int)(230 * pulse));
+                rad = 0.075f + 0.025f * pulse;
+            }
+            else
+            {
+                // Sunlit tropical pollen & tiny golden/white fluttering butterflies in Rimba & Kampung!
+                c = (isRimba && i % 4 == 0)
+                    ? new Color(255, 214, 92, 200)
+                    : new Color(255, 250, 220, (int)(135 * pulse));
+                rad = (isRimba && i % 4 == 0) ? 0.075f : 0.048f;
+            }
+            Raylib.DrawSphere(new Vector3(wx, wy, wz), rad, c);
+        }
+
+        // 2. Graceful soaring tropical / celestial birds wheeling high in the daytime sky!
+        if (!env.IsNight && env.Rain < 0.4f)
+        {
+            int birds = isLangit ? 8 : 6;
+            Color birdCol = isLangit ? new Color(245, 250, 255, 215) : new Color(42, 46, 54, 185);
+            for (int i = 0; i < birds; i++)
+            {
+                float orbit = 24f + i * 6.5f;
+                float a = _time * (0.14f + (i % 3) * 0.03f) + i * 1.15f;
+                float bx = anchor.X + MathF.Cos(a) * orbit;
+                float bz = anchor.Z + MathF.Sin(a) * orbit;
+                float by = 14f + (i % 4) * 3.5f + MathF.Sin(_time * 1.4f + i) * 0.9f;
+                Vector3 pos = new(bx, by, bz);
+                Vector3 fwd = new(-MathF.Sin(a), 0, MathF.Cos(a));
+                Vector3 side = new(MathF.Cos(a), 0, MathF.Sin(a));
+                float flap = MathF.Sin(_time * 6.5f + i * 1.9f) * 0.28f;
+                Vector3 wingL = pos - fwd * 0.25f - side * 0.55f + new Vector3(0, flap, 0);
+                Vector3 wingR = pos - fwd * 0.25f + side * 0.55f + new Vector3(0, flap, 0);
+                Raylib.DrawLine3D(pos, wingL, birdCol);
+                Raylib.DrawLine3D(pos, wingR, birdCol);
+            }
+        }
     }
 
     private void DrawGrid(Terrain terrain)

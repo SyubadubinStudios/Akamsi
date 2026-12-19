@@ -49,19 +49,27 @@ public sealed class PenjagaRimbaMode : IGameMode
         {
             Name = "Penjaga Rimba", Author = "Syubadubin Studios", Genre = "Survival Crafting",
             Description = "Hutan hujan tropis dengan sungai dan gua kapur.",
-            Environment = { TimeOfDay = 7.5f, TimeFlows = true, DayLengthMinutes = 6f, Sky = SkyPreset.Pagi, FogDensity = 0.016f },
-            Terrain = { Size = 150, Seed = 2727, HillHeight = 6f, FlatRadius = 22, Theme = "kampung", WaterLevel = -0.3f },
+            Environment = { TimeOfDay = 7.8f, TimeFlows = true, DayLengthMinutes = 6f, Sky = SkyPreset.Pagi, FogDensity = 0.011f },
+            Terrain = { Size = 150, Seed = 2727, HillHeight = 8.5f, FlatRadius = 24, Theme = "rimba", WaterLevel = -0.35f },
         };
+        // Earthy campfire clearing, karst cave apron & real winding jungle river flowing through Sungai Jernih!
+        d.Terrain.Areas.Add(new TerrainArea { Kind = "dirt", Ring = RectRing(0, 0, 7.5f, 6.5f), FlattenTo = 0.1f });
+        d.Terrain.Areas.Add(new TerrainArea { Kind = "rock", Ring = RectRing(38, 38, 9f, 9f) });
+        d.Road(-44, -56, -34, -16, 6.5f, "water");
+        d.Road(-34, -16, -30, 10, 7.5f, "water");
+        d.Road(-30, 10, -22, 38, 7.0f, "water");
+        d.Road(-22, 38, -10, 68, 6.5f, "water");
+        d.Road(0, 0, -24, 9, 2.2f, "dirt");
         d.Put("spawn_player", 0, -6);
-        d.Put("obor", 0, 0, 0, 1.3f, T("Api Unggun", "Campfire")).Prop("place", "camp").Prop("interact", "Ritual");
+        d.Put("api_unggun", 0, 0, 0, 1.1f, T("Api Unggun", "Campfire")).Prop("place", "camp").Prop("interact", "Ritual");
         d.Put("tikar", 3, -2, 0.4f);
-        d.Put("kolam", -30, 10, 0, 2.2f, T("Sungai Jernih", "Clear River")).Prop("place", "sungai").Prop("interact", "Use");
-        d.Put("batu", 40, 40, 0, 3.5f, T("Gua Kapur", "Limestone Cave")).Prop("place", "gua");
+        d.Put("kolam", -30, 10, 0, 1.35f, T("Sungai Jernih", "Clear River")).Prop("place", "sungai").Prop("interact", "Use");
+        d.Put("gua_kapur", 40, 40, -2.35f, 1f, T("Gua Kapur", "Limestone Cave")).Prop("place", "gua");
         d.Put("npc", 4, 4, -2.4f, 1, "Kak Rani").Prop("character", "ranger_rani");
         for (int i = 0; i < 12; i++)
         {
             float a = i / 12f * MathF.Tau, r = 14 + i % 3 * 9;
-            d.Put("pohon_mati", MathF.Cos(a) * r, MathF.Sin(a) * r, a, 1, T("Kayu Tumbang", "Fallen Wood")).Prop("interact", "Use").Prop("res", "kayu");
+            d.Put("kayu_tumbang", MathF.Cos(a) * r, MathF.Sin(a) * r, a, 1, T("Kayu Tumbang", "Fallen Wood")).Prop("interact", "Use").Prop("res", "kayu");
         }
         for (int i = 0; i < 8; i++)
         {
@@ -73,10 +81,12 @@ public sealed class PenjagaRimbaMode : IGameMode
             float a = i / 7f * MathF.Tau + 0.8f;
             d.Put("pohon_mangga", MathF.Cos(a) * 26, MathF.Sin(a) * 26, a, 1, T("Pohon Buah", "Fruit Tree")).Prop("interact", "Use").Prop("res", "buah");
         }
-        d.Scatter("pohon_beringin", 10, 34, 70, 71, 0.9f, 1.4f, 0);
-        d.Scatter("pohon_kelapa", 14, 30, 70, 72, 0.9f, 1.3f, 0);
-        d.Scatter("rumpun_bambu", 18, 24, 70, 73, 0.9f, 1.3f, 0);
-        d.Scatter("semak", 40, 8, 70, 74, 0.7f, 1.3f, 0);
+        d.Scatter("pohon_beringin", 12, 30, 70, 71, 0.9f, 1.45f, 0);
+        d.Scatter("pohon_kelapa", 16, 28, 70, 72, 0.9f, 1.35f, 0);
+        d.Scatter("rumpun_bambu", 22, 22, 70, 73, 0.9f, 1.35f, 0);
+        d.Scatter("semak", 26, 8, 70, 74, 0.7f, 1.3f, 0);
+        d.Scatter("pakis_hutan", 44, 7, 68, 75, 0.85f, 1.45f, 0);
+        d.Scatter("rumput_liar", 60, 6, 66, 76, 0.85f, 1.45f, 0);
         return d;
     }
 
@@ -262,7 +272,7 @@ public sealed class PenjagaRimbaMode : IGameMode
                 {
                     s.Inventory.Take("kayu", 6); s.Inventory.Take("batu", 4);
                     _hasShelter = true;
-                    s.SpawnPrefab("rumah_kampung", s.Terrain.Snap(_camp + new Vector3(-7, 0, 4)), 0.4f);
+                    s.SpawnPrefab("pondok_rimba", s.Terrain.Snap(_camp + new Vector3(-7, 0, 4)), MathF.PI * 0.72f);
                     s.Quests.Advance(Q, 1, onlyStage: 1);
                     s.PlaySound(SoundIds.QuestComplete, null, 0.6f);
                 }

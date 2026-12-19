@@ -51,6 +51,9 @@ public static class GameKit
         t.SetYaw(b.Yaw);
     }
 
+    public static float[] RectRing(float cx, float cz, float hw, float hd) =>
+        [cx - hw, cz - hd, cx + hw, cz - hd, cx + hw, cz + hd, cx - hw, cz + hd];
+
     public static string F(float v) => v.ToString(CultureInfo.InvariantCulture);
     public static float PF(Dictionary<string, string> st, string k, float def = 0) => st.TryGetValue(k, out var v) && float.TryParse(v, CultureInfo.InvariantCulture, out float f) ? f : def;
     public static int PI(Dictionary<string, string> st, string k, int def = 0) => st.TryGetValue(k, out var v) && int.TryParse(v, out int i) ? i : def;

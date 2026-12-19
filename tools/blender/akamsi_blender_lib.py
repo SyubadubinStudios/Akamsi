@@ -7,7 +7,7 @@ import random
 from mathutils import Vector, Matrix, Euler
 from mathutils.bvhtree import BVHTree
 
-AKAMSI_ROOT = r"C:\Users\mifma\Documents\CodeSandbox\Akamsi"
+AKAMSI_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 PREFAB_DIR = os.path.join(AKAMSI_ROOT, "assets", "models", "prefabs")
 CHAR_DIR = os.path.join(AKAMSI_ROOT, "assets", "models", "characters")
 BLEND_DIR = os.path.join(AKAMSI_ROOT, "assets", "models")

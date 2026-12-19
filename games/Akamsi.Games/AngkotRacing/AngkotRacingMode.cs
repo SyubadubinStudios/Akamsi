@@ -63,31 +63,54 @@ public sealed class AngkotRacingMode : IGameMode
         {
             Name = "Angkot Racing", Author = "Syubadubin Studios", Genre = "Arcade Racing",
             Description = "Sirkuit trayek keliling kampung.",
-            Environment = { TimeOfDay = 15.5f, TimeFlows = false, Sky = SkyPreset.Siang },
-            Terrain = { Size = 180, Seed = 3030, HillHeight = 2.5f, FlatRadius = 86, Theme = "kampung", WaterLevel = -2f },
+            Environment = { TimeOfDay = 15.8f, TimeFlows = false, Sky = SkyPreset.Siang, FogDensity = 0.0065f },
+            Terrain = { Size = 180, Seed = 3030, HillHeight = 6.5f, FlatRadius = 78, Theme = "kampung", WaterLevel = -2f },
         };
+        d.Terrain.Areas.Add(new TerrainArea { Kind = "konblok", Ring = RectRing(30, -72, 7, 5), FlattenTo = 0.05f });
+        d.Terrain.Areas.Add(new TerrainArea { Kind = "konblok", Ring = RectRing(-30, -72, 7, 5), FlattenTo = 0.05f });
         for (int i = 0; i < Checkpoints.Length; i++)
         {
             var a = Checkpoints[i]; var b = Checkpoints[(i + 1) % Checkpoints.Length];
-            d.Road(a.X, a.Z, b.X, b.Z, 9, "road");
+            d.Road(a.X, a.Z, b.X, b.Z, 9.5f, "race_road");
         }
         d.Put("spawn_player", -4, -62, MathF.PI / 2);
-        d.Put("gapura", 0, -62, MathF.PI / 2, 1.4f, "Garis Start · Terminal Kampung").Prop("place", "start");
-        d.Put("spanduk", 4, -54, 0, 1, "Juara Trayek 2026");
+        d.Put("gerbang_balap", 0, -62, MathF.PI / 2, 1f, "Garis Start · Terminal Kampung").Prop("place", "start");
+        d.Put("spanduk", 8, -52, 0, 1, "Juara Trayek 2026");
+        d.Put("bunga_kampung", 4, -55); d.Put("bunga_kampung", 12, -55);
+        d.Put("bunga_kampung", -4, -55); d.Put("lampu_jalan", 16, -55); d.Put("lampu_jalan", -16, -55);
+        d.Put("lampu_jalan", 36, -55); d.Put("lampu_jalan", -36, -55);
+        d.Put("pembatas_balap", 12, -68.5f, 0, 1f);
+        d.Put("pembatas_balap", -12, -68.5f, 0, 1f);
+        d.Put("pembatas_balap", 52, -68.5f, 0.35f, 1.1f);
+        d.Put("pembatas_balap", 74.5f, -44, MathF.PI / 2, 1.1f);
+        d.Put("pembatas_balap", 74.5f, 44, MathF.PI / 2, 1.1f);
+        d.Put("pembatas_balap", -74.5f, 44, MathF.PI / 2, 1.1f);
+        d.Put("pembatas_balap", -74.5f, -44, MathF.PI / 2, 1.1f);
         for (int i = 0; i < Halte.Length; i++)
         {
             var h = Halte[i];
-            d.Put("pos_ronda", h.X + (h.X > 0 ? 6 : h.X < 0 ? -6 : 0), h.Z + (h.Z > 0 ? 6 : 0), 0, 1, "Halte").Prop("place", "halte" + i);
+            float hyaw = h.X > 0 ? -MathF.PI / 2 : h.X < 0 ? MathF.PI / 2 : MathF.PI;
+            float hx = h.X + (h.X > 0 ? 6 : h.X < 0 ? -6 : 0);
+            float hz = h.Z + (h.Z > 0 ? 6 : 0);
+            d.Terrain.Areas.Add(new TerrainArea { Kind = "konblok", Ring = RectRing(hx, hz, 4.5f, 4.5f), FlattenTo = 0.05f });
+            d.Put("halte_angkot", hx, hz, hyaw, 1, "Halte").Prop("place", "halte" + i);
+            d.Put("bunga_kampung", hx + 3.2f, hz);
         }
         d.Put("warung", 30, -72, 0, 1, "Pasar Pagi");
         d.Put("warung", -30, -72, 0);
+        d.Put("rumah_joglo", 0, -82, 0, 1f, "Balai Kampung");
         d.Put("rumah_kampung", 80, 30, -MathF.PI / 2);
+        d.Put("rumah_kampung", 80, -18, -MathF.PI / 2);
         d.Put("rumah_kampung", -80, -30, MathF.PI / 2);
+        d.Put("rumah_kampung", -80, 18, MathF.PI / 2);
+        d.Put("pohon_beringin", 0, 0, 0, 1.35f, "Beringin Tengah");
         d.Put("motor_bebek", 60, -10, 0.3f);
         d.Put("gerobak_bakso", -60, 20, 1.2f);
-        d.Scatter("pohon_kelapa", 24, 40, 88, 61);
-        d.Scatter("pohon_mangga", 10, 10, 50, 62);
-        d.Scatter("sawah", 6, 12, 44, 63, 1, 1.4f, 0);
+        d.Scatter("pohon_kelapa", 26, 40, 88, 61);
+        d.Scatter("pohon_mangga", 14, 10, 50, 62);
+        d.Scatter("sawah", 8, 12, 46, 63, 1, 1.35f, 0);
+        d.Scatter("rumput_liar", 52, 6, 52, 64, 0.85f, 1.4f, 0);
+        d.Scatter("pakis_hutan", 24, 10, 50, 65, 0.8f, 1.3f, 0);
         return d;
     }
 
@@ -126,13 +149,13 @@ public sealed class AngkotRacingMode : IGameMode
 
     private void AddRacer(GameSession s, Entity e, bool player, string name)
     {
-        var car = s.SpawnPrefab("angkot", new Vector3(0, -80, 0)); // collider stays far below the map; the model follows the racer
+        var car = s.SpawnPrefab("angkot_balap", new Vector3(0, -80, 0)); // collider stays far below the map; the model follows the racer
         ref var b = ref s.World.Get<CharacterBody>(e);
         b.WalkSpeed = 0; b.RunSpeed = 0; b.Radius = 1.1f;
         s.World.Get<Renderable>(e).Hidden = true;
         if (s.World.TryGet<Renderable>(car, out _))
         {
-            var palette = new[] { new Vector3(1.2f, 1.1f, 0.4f), new Vector3(0.6f, 1.1f, 0.7f), new Vector3(1.3f, 0.7f, 1.1f), new Vector3(1.3f, 0.6f, 0.5f), new Vector3(0.9f, 0.9f, 1.3f) };
+            var palette = new[] { new Vector3(0.98f, 0.80f, 0.16f), new Vector3(0.14f, 0.72f, 0.42f), new Vector3(0.18f, 0.62f, 0.96f), new Vector3(0.92f, 0.22f, 0.20f), new Vector3(0.98f, 0.48f, 0.14f) };
             s.World.Get<Renderable>(car).Tint = palette[_racers.Count % palette.Length];
         }
         _racers.Add(new Racer { E = e, Car = car, Player = player, Name = name });

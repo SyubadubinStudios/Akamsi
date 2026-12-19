@@ -438,6 +438,7 @@ native/**/target/
 /dist/
 # Local tooling history
 GptImageFlare_History.json
+*.blend1
 # Never commit keys
 *testkey*.txt
 *ApiKey*.txt

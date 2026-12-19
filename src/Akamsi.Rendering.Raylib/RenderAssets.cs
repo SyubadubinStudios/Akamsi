@@ -13,10 +13,12 @@ public sealed unsafe class RenderAssets : IDisposable
     public Shader Lit;           // per-object
     public Shader LitInstanced;  // instanced
     public Shader Sky;           // procedural Rayleigh/Mie sky, sun, volumetric-style clouds, moon & stars
+    public Shader Water;         // living rippling water & celestial cloud sea
     public Shader PostFx;
     public Texture2D WhiteTex;   // 1x1 white quad texture for full-screen shader passes
     public Material LitMaterial;
     public Material InstancedMaterial;
+    public Material WaterMaterial;
     public Mesh[] PrefabMeshes = [];
     public float[] PrefabRadius = [];
     public readonly Dictionary<string, Mesh> CharMeshes = new(StringComparer.Ordinal);
@@ -24,8 +26,14 @@ public sealed unsafe class RenderAssets : IDisposable
     public readonly ShaderLocs Locs;
     public readonly ShaderLocs InstLocs;
     public readonly SkyShaderLocs SkyLocs;
+    public readonly WaterShaderLocs WaterLocs;
     public int PostResLoc, PostVignetteLoc, PostWarmthLoc, PostSatLoc;
     public QualityLevel Quality { get; }
+
+    public sealed class WaterShaderLocs
+    {
+        public int ViewPos, SunDir, SunColor, SkyTop, SkyHorizon, FogColor, FogDensity, Time, Daylight, CloudSea;
+    }
 
     public sealed class SkyShaderLocs
     {
@@ -47,16 +55,32 @@ public sealed unsafe class RenderAssets : IDisposable
         Lit = Raylib.LoadShader(Path.Combine(dir, "stylized.vs"), Path.Combine(dir, "stylized.fs"));
         LitInstanced = Raylib.LoadShader(Path.Combine(dir, "stylized_instanced.vs"), Path.Combine(dir, "stylized.fs"));
         Sky = Raylib.LoadShader(null, Path.Combine(dir, "sky.fs"));
+        Water = Raylib.LoadShader(Path.Combine(dir, "stylized.vs"), Path.Combine(dir, "water.fs"));
         PostFx = Raylib.LoadShader(null, Path.Combine(dir, "postfx.fs"));
         var img1x1 = Raylib.GenImageColor(1, 1, Color.White);
         WhiteTex = Raylib.LoadTextureFromImage(img1x1);
         Raylib.UnloadImage(img1x1);
         Lit.Locs[(int)ShaderLocationIndex.MatrixModel] = Raylib.GetShaderLocation(Lit, "matModel");
         Lit.Locs[(int)ShaderLocationIndex.MatrixNormal] = Raylib.GetShaderLocation(Lit, "matNormal");
+        Water.Locs[(int)ShaderLocationIndex.MatrixModel] = Raylib.GetShaderLocation(Water, "matModel");
+        Water.Locs[(int)ShaderLocationIndex.MatrixNormal] = Raylib.GetShaderLocation(Water, "matNormal");
         LitInstanced.Locs[(int)ShaderLocationIndex.MatrixMvp] = Raylib.GetShaderLocation(LitInstanced, "mvp");
         LitInstanced.Locs[(int)ShaderLocationIndex.MatrixModel] = Raylib.GetShaderLocationAttrib(LitInstanced, "instanceTransform");
         Locs = Resolve(Lit);
         InstLocs = Resolve(LitInstanced);
+        WaterLocs = new WaterShaderLocs
+        {
+            ViewPos = Raylib.GetShaderLocation(Water, "uViewPos"),
+            SunDir = Raylib.GetShaderLocation(Water, "uSunDir"),
+            SunColor = Raylib.GetShaderLocation(Water, "uSunColor"),
+            SkyTop = Raylib.GetShaderLocation(Water, "uSkyTop"),
+            SkyHorizon = Raylib.GetShaderLocation(Water, "uSkyHorizon"),
+            FogColor = Raylib.GetShaderLocation(Water, "uFogColor"),
+            FogDensity = Raylib.GetShaderLocation(Water, "uFogDensity"),
+            Time = Raylib.GetShaderLocation(Water, "uTime"),
+            Daylight = Raylib.GetShaderLocation(Water, "uDaylight"),
+            CloudSea = Raylib.GetShaderLocation(Water, "uCloudSea"),
+        };
         SkyLocs = new SkyShaderLocs
         {
             CamFwd = Raylib.GetShaderLocation(Sky, "uCamFwd"),
@@ -84,6 +108,8 @@ public sealed unsafe class RenderAssets : IDisposable
         LitMaterial.Shader = Lit;
         InstancedMaterial = Raylib.LoadMaterialDefault();
         InstancedMaterial.Shader = LitInstanced;
+        WaterMaterial = Raylib.LoadMaterialDefault();
+        WaterMaterial.Shader = Water;
 
         int detail = quality == QualityLevel.Low ? 0 : 1;
         var mb = new MeshBuilder();
@@ -168,6 +194,7 @@ public sealed unsafe class RenderAssets : IDisposable
         Raylib.UnloadShader(Lit);
         Raylib.UnloadShader(LitInstanced);
         Raylib.UnloadShader(Sky);
+        Raylib.UnloadShader(Water);
         Raylib.UnloadShader(PostFx);
     }
 }
