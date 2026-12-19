@@ -56,6 +56,15 @@ Last updated / Terakhir diperbarui: 2026-12-19
   - Docker: `Dockerfile.platform`, `Dockerfile.server`, `docker-compose.yml`.
 - App icon (`assets/branding/akamsi.*`): yellow route plate with the blirik strip.
 
+### Release history / Riwayat rilis
+- **v0.2.1** (2026-12-19), [GitHub release](https://github.com/SyubadubinStudios/Akamsi/releases/tag/v0.2.1): Windows setup + portable, Linux tar.gz, macOS arm64/x64.
+  - Mouse clicks work on every button again (`Ui` cleared the pressed widget before the release check). HUD clicks no longer trigger strike/throw or camera orbit (`Ui.PointerOverUi`).
+    Tombol kembali bisa diklik dengan mouse; klik di HUD tidak lagi memicu aksi di dunia game.
+  - Small screens: `WindowFit` keeps the window inside the monitor (1600x900 on a 1366x768 screen used to be cropped, hiding the top nav and offsetting the mouse). Home, AI team setup (Start/Back in the title row), two-column Settings and the Studio toolbar adapt to the window size; MAIN works from setup/connect; footer band; visible chip buttons.
+    Layar kecil: jendela menyesuaikan monitor, dan semua tombol menu tetap terlihat.
+  - In-app version now matches the release (was stuck at 0.1.0). Screenshots 01–11 and 14–15 refreshed.
+- **v0.2.0** (2026-12-19): Blender models and folklore characters for the six new games, new biomes, water/cloud-sea shaders, road and river clearance audit.
+
 ### Verification
 - `dotnet run --project src/Akamsi.Player -- --smoke-test`: all 9 games pass.
 - `dotnet run --project src/Akamsi.Player -- --games-test [dir]`: plays the core loop of the six M13 games; screenshots `docs/screenshots/g-*`.
@@ -63,7 +72,9 @@ Last updated / Terakhir diperbarui: 2026-12-19
 - BenchmarkDotNet: ECS integrate 26.8 µs (10k) / 237.8 µs (100k), 0 B allocated; crowd collision 334 µs; prayer times 1.27 µs.
 - `dotnet run --project src/Akamsi.Player -- --manasik-test [dir]`: plays the full umrah and the full hajj and checks every rite; screenshots `docs/screenshots/m01`–`m08`.
 - `dotnet run --project src/Akamsi.Studio -- --smoke-test`: prompt plan parse/validate/apply/undo, sandbox rejects `System.IO`, playtest, save/open pass.
-- Screenshots 01–15 in `docs/screenshots/`.
+- Real-mouse UI tour (OS-level clicks via `SendInput`, window screenshots) at 1280x640 and at the default size fitted to a 1366x768 screen: Home, Discover, Settings, Credits, Join Online, AI team setup, in-game pause and Studio. Every button visible and clickable.
+- Installed `Akamsi-0.2.1-win-x64-setup.exe` silently: `--smoke-test` passes from the installed copy, uninstall leaves no files.
+- Screenshots 01–15 in `docs/screenshots/` (01–11 and 14–15 refreshed for v0.2.1; 02, 12, 13 and 13b keep the live platform/LLM captures).
 
 ## In progress / Sedang dikerjakan
 - Nothing open. Next steps are listed under M17 in PLAN.md. / Tidak ada yang terbuka. Langkah berikutnya ada di M17 pada PLAN.md.
