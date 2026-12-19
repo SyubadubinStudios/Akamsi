@@ -114,7 +114,12 @@ public sealed partial class PlayerApp
         Rlgl.PopMatrix();
         if (_lastScreen != _screen) { _ui.SetAnim("screen-enter-" + (int)_screen, 0f); _lastScreen = _screen; }
         if (_screen != Screen.Credits)
+        {
+            // dark band so scrolled content never runs under the credit line
+            Raylib.DrawRectangleGradientV(0, (int)full.Height - 92, (int)full.Width, 44, Theme.Alpha(Theme.MalamDeep, 0f), Theme.Alpha(Theme.MalamDeep, 0.96f));
+            Raylib.DrawRectangle(0, (int)full.Height - 48, (int)full.Width, 48, Theme.Alpha(Theme.MalamDeep, 0.96f));
             Theme.Text(Theme.Body, AkamsiInfo.CreatedBy + $"  ·  Game Designer: Raihanna Feyza Jasmine  ·  v{AkamsiInfo.Version}", 72, full.Height - 32, 12.5f, Theme.Alpha(Theme.Enamel, 0.5f));
+        }
     }
 
     private Screen _lastScreen = Screen.Home;
@@ -195,7 +200,7 @@ public sealed partial class PlayerApp
             {
                 AudioEngine.Play(SoundIds.UiClick, 0.45f);
                 if ((int)s == -1) LaunchStudio();
-                else if (!active)
+                else if (_screen != s)
                 {
                     if (s == Screen.Settings) _settingsReturn = Screen.Home;
                     if (s == Screen.Credits) _credits.Reset();
@@ -247,8 +252,20 @@ public sealed partial class PlayerApp
         _art.TryGet(sel.Info.Id, out _, out var accent);
         float since = _reduceMotion ? 10 : _ui.Time - _selChangedAt;
 
+        // Fit the column above the key-art strip: on short windows (laptops at 125-150 % scaling are often
+        // under 700 px tall) the strip would otherwise cover the play buttons and swallow their clicks.
+        float stripTop = H - 214;
+        float topPad = H * 0.06f, blindGap = 150, stopsGap = 52, tagGap = 74;
+        float avail = stripTop - 18 - 54 - c.Y;                 // room above the strip for everything except the buttons
+        float need = topPad + 30 + blindGap + stopsGap + tagGap;
+        if (need > avail) { float cut = MathF.Min(topPad - 6, need - avail); topPad -= cut; need -= cut; }
+        bool showTagline = true, showStops = true;
+        if (need > avail) { showTagline = false; need -= tagGap; tagGap = 0; }
+        if (need > avail) { showStops = false; need -= stopsGap; stopsGap = 0; }
+        if (need > avail) blindGap = MathF.Max(128, blindGap - (need - avail));
+
         // eyebrow: genre and players
-        float x = c.X, y = c.Y + H * 0.06f;
+        float x = c.X, y = c.Y + topPad;
         string eyebrow = sel.Playable
             ? $"{sel.Info.Genre.ToString().ToUpperInvariant()}  ·  {sel.Info.MinPlayers}–{sel.Info.MaxPlayers} {Loc.T("player.players").ToUpperInvariant()}"
             : $"{sel.Info.Genre.ToString().ToUpperInvariant()}  ·  {Loc.T("common.comingsoon").ToUpperInvariant()}";
@@ -259,16 +276,16 @@ public sealed partial class PlayerApp
         // the destination blind
         y += 30;
         DrawBlind(new Rectangle(x, y, MathF.Min(820, c.Width * 0.6f), 124));
-        y += 150;
+        y += blindGap;
 
         // route stops, lit one after another like a passing angkot
-        DrawStops(sel.Info.Route.ToString(), x, y, MathF.Min(820, c.Width * 0.6f), since, accent);
-        y += 52;
+        if (showStops) DrawStops(sel.Info.Route.ToString(), x, y, MathF.Min(820, c.Width * 0.6f), since, accent);
+        y += stopsGap;
 
         // tagline
         float ta = Fx.EaseOutCubic((since - 0.25f) / 0.4f);
-        _ui.Paragraph(sel.Info.Tagline.ToString(), new Rectangle(x + (1 - ta) * 16, y, MathF.Min(640, c.Width * 0.5f), 60), 19, Theme.Alpha(Theme.Enamel, 0.88f * ta));
-        y += 74;
+        if (showTagline) _ui.Paragraph(sel.Info.Tagline.ToString(), new Rectangle(x + (1 - ta) * 16, y, MathF.Min(640, c.Width * 0.5f), 60), 19, Theme.Alpha(Theme.Enamel, 0.88f * ta));
+        y += tagGap;
 
         // actions
         float ba = Fx.EaseOutCubic((since - 0.35f) / 0.4f);
@@ -298,7 +315,7 @@ public sealed partial class PlayerApp
             Theme.Text(Theme.Body, Loc.T("player.planned"), bx + 186, by + 16, 15, Theme.Alpha(Theme.Enamel, 0.6f));
         }
 
-        DrawStrip(new Rectangle(c.X, H - 214, c.Width, 150));
+        DrawStrip(new Rectangle(c.X, stripTop, c.Width, 150));
     }
 
     private void SelectGame(int i)

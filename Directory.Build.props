@@ -16,7 +16,7 @@
     <Company>Syubadubin Studios</Company>
     <Product>Akamsi</Product>
     <Copyright>Copyright © 2026 Ariana Mischa Fadhila — Syubadubin Studios</Copyright>
-    <Version>0.2.0</Version>
+    <Version>0.2.1</Version>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
     <NoWarn>$(NoWarn);CS1591;NU1902;NU1903</NoWarn>

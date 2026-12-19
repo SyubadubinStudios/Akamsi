@@ -166,7 +166,7 @@ public sealed class Ui
             case ButtonStyle.Primary: bg = hover ? Theme.Mix(Theme.Trayek, Theme.Enamel, 0.25f) : Theme.Trayek; fg = Theme.Ink; break;
             case ButtonStyle.Danger: bg = hover ? Theme.Mix(Theme.Cabe, Theme.Enamel, 0.15f) : Theme.Cabe; fg = Theme.Enamel; break;
             case ButtonStyle.Ghost: bg = hover ? Theme.Alpha(Theme.Enamel, 0.08f) : Theme.Alpha(Theme.Enamel, 0f); fg = Theme.Enamel; break;
-            case ButtonStyle.Chip: bg = hover ? Theme.TerpalLight : Theme.Alpha(Theme.MalamDeep, 0.6f); fg = Theme.Enamel; break;
+            case ButtonStyle.Chip: bg = hover ? Theme.TerpalLight : Theme.Alpha(Theme.Enamel, 0.1f); fg = Theme.Enamel; break;
             default: bg = hover ? Theme.TerpalLight : Theme.Alpha(Theme.Enamel, 0.1f); fg = Theme.Enamel; break;
         }
         if (!enabled) { bg = Theme.Alpha(bg, 0.35f); fg = Theme.Alpha(fg, 0.4f); }

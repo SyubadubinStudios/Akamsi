@@ -177,15 +177,7 @@ public sealed partial class StudioApp : IDisposable
         if (B("tundo", Loc.T("studio.undo"), 80, enabled: _scene.CanUndo, tip: "Ctrl+Z")) { _scene.Undo(); SyncSelection(); }
         if (B("tredo", Loc.T("studio.redo"), 80, enabled: _scene.CanRedo, tip: "Ctrl+Y")) { _scene.Redo(); SyncSelection(); }
         x += 14;
-        (Tool T, string Key, string Hot)[] tools = [(Tool.Select, "studio.tool.select", "Q"), (Tool.Move, "studio.tool.move", "W"), (Tool.Rotate, "studio.tool.rotate", "E"), (Tool.Path, "studio.tool.path", "R")];
-        foreach (var (t, key, hot) in tools)
-        {
-            var r = new Rectangle(x, y, 92, h);
-            if (_tool == t) Raylib.DrawRectangleRounded(r, 0.3f, 6, Theme.Blirik);
-            if (_ui.Button("tool" + key, Loc.T(key), r, ButtonStyle.Ghost)) { _tool = t; _placePrefab = null; }
-            _ui.Tooltip(r, $"{Loc.T(key)} ({hot})");
-            x += 98;
-        }
+        // right cluster first, so the tools can shrink to the space that is left (1280 px windows)
         float rx = width - 16;
         var lang = new Rectangle(rx - 80, y, 80, h);
         if (_ui.Button("tlang", Loc.Current == Language.Indonesian ? "ID · en" : "id · EN", lang, ButtonStyle.Chip)) Loc.Toggle();
@@ -195,9 +187,23 @@ public sealed partial class StudioApp : IDisposable
             if (_ui.Button("tplay", Loc.T("studio.playtest") + "  (F5)", play, ButtonStyle.Primary)) StartPlaytest();
         }
         else if (_ui.Button("tstop", Loc.T("studio.stop") + "  (F5)", play, ButtonStyle.Danger)) StopPlaytest();
+
+        (Tool T, string Key, string Hot)[] tools = [(Tool.Select, "studio.tool.select", "Q"), (Tool.Move, "studio.tool.move", "W"), (Tool.Rotate, "studio.tool.rotate", "E"), (Tool.Path, "studio.tool.path", "R")];
+        float toolW = Math.Clamp((play.X - 16 - x) / tools.Length - 6, 58, 92);
+        foreach (var (t, key, hot) in tools)
+        {
+            var r = new Rectangle(x, y, toolW, h);
+            if (_tool == t) Raylib.DrawRectangleRounded(r, 0.3f, 6, Theme.Blirik);
+            if (_ui.Button("tool" + key, Loc.T(key), r, ButtonStyle.Ghost)) { _tool = t; _placePrefab = null; }
+            _ui.Tooltip(r, $"{Loc.T(key)} ({hot})");
+            x += toolW + 6;
+        }
+
+        // scene name between the tools and Play, only when it fits
         string title = (_scene.Dirty ? "• " : "") + _scene.Doc.Name;
         var tm = Theme.Measure(Theme.Bold, title, 15);
-        Theme.Text(Theme.Bold, title, play.X - tm.X - 18, y + 9, 15, _scene.Dirty ? Theme.Trayek : Theme.EnamelDim);
+        float tx = play.X - tm.X - 18;
+        if (tx >= x + 8) Theme.Text(Theme.Bold, title, tx, y + 9, 15, _scene.Dirty ? Theme.Trayek : Theme.EnamelDim);
     }
 
     private void DrawStatus(Rectangle r)
@@ -205,7 +211,7 @@ public sealed partial class StudioApp : IDisposable
         Raylib.DrawRectangleRec(r, Theme.MalamDeep);
         _ui.Block(r);
         var st = _renderer.Stats;
-        string left = $"{_scene.Doc.Objects.Count} {Loc.T("studio.objects")} · {_scene.Doc.Scripts.Count} {Loc.T("studio.scripts")} · {Raylib.GetFPS()} FPS · draw {st.DrawCalls} · inst {st.Instances} · " +
+        string left = $"{(_scene.Dirty ? "• " : "")}{_scene.Doc.Name} · {_scene.Doc.Objects.Count} {Loc.T("studio.objects")} · {_scene.Doc.Scripts.Count} {Loc.T("studio.scripts")} · {Raylib.GetFPS()} FPS · draw {st.DrawCalls} · inst {st.Instances} · " +
                       (Akamsi.Native.NativeKernels.IsNativeAvailable ? "native Rust" : "managed C#");
         Theme.Text(Theme.Mono, left, r.X + 14, r.Y + 8, 12, Theme.Alpha(Theme.Enamel, 0.6f));
         string credit = AkamsiInfo.CreatedBy;

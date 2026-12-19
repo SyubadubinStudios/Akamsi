@@ -16,7 +16,7 @@ if (opts.Automated) flags |= ConfigFlags.HiddenWindow;
 Raylib.SetConfigFlags(flags);
 Raylib.SetTraceLogLevel(TraceLogLevel.Warning);
 Raylib.InitWindow(opts.Width, opts.Height, $"{AkamsiInfo.ProductLongName} {AkamsiInfo.Version}");
-Raylib.SetWindowMinSize(1024, 640);
+if (opts.Automated) Raylib.SetWindowMinSize(1024, 640); else WindowFit.Apply(1024, 640);
 Raylib.SetExitKey(KeyboardKey.Null);
 if (!opts.Automated) Raylib.SetTargetFPS(opts.FpsCap);
 

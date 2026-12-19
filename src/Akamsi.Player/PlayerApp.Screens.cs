@@ -76,15 +76,29 @@ public sealed partial class PlayerApp
         Theme.Text(Theme.Display, Loc.T("player.setup").ToUpperInvariant(), c.X, c.Y, 44, Theme.Enamel);
         Theme.Text(Theme.Body, string.Format(Loc.T("player.setuphint"), title), c.X + 2, c.Y + 58, 16, Theme.EnamelDim);
 
-        float y = c.Y + 104;
-        var panel = new Rectangle(c.X, y, MathF.Min(980, c.Width), 340);
+        // Start/Back sit in the title row so they stay visible on short windows (the panels below grow with the team).
+        float pw = MathF.Min(980, c.Width);
+        float hy = c.Y + 2;
+        if (_ui.Button("go", Loc.T("menu.start") + "  ›", new Rectangle(c.X + pw - 220, hy, 220, 48), ButtonStyle.Primary) || (Raylib.IsKeyPressed(KeyboardKey.Enter) && !_ui.KeyboardCaptured))
+        {
+            SaveSettings();
+            var scene = _pendingScene;
+            Go(() => StartGame(sel, scene), scene is null ? sel.Info.RouteCode : "UGC", (scene?.Name ?? sel.Info.Title.ToString()).ToUpperInvariant());
+        }
+        if (_ui.Button("back", Loc.T("menu.back"), new Rectangle(c.X + pw - 220 - 152, hy, 140, 48), ButtonStyle.Ghost)
+            || (Raylib.IsKeyPressed(KeyboardKey.Escape) && !_ui.KeyboardCaptured))
+            Go(_pendingScene is null ? Screen.Home : Screen.Discover);
+
+        float y = c.Y + 92;
+        float teamH = 44 + _team.Count * 60 + (_team.Count < 3 ? 50 : 0) + 8;
+        var panel = new Rectangle(c.X, y, pw, teamH);
         _ui.Panel(panel, fill: Theme.Alpha(Theme.MalamDeep, 0.84f));
         _ui.Eyebrow(Loc.T("hud.companions"), panel.X + 22, panel.Y + 18);
-        float rowY = panel.Y + 46;
+        float rowY = panel.Y + 42;
         for (int i = 0; i < _team.Count; i++)
         {
             var t = _team[i];
-            var row = new Rectangle(panel.X + 16, rowY, panel.Width - 32, 56);
+            var row = new Rectangle(panel.X + 16, rowY, panel.Width - 32, 54);
             Raylib.DrawRectangleRounded(row, 0.2f, 6, Theme.Alpha(Theme.MalamDeep, 0.55f));
             Ui.AiChip(row.X + 14, row.Y + 20);
             string name = t.Name;
@@ -102,7 +116,7 @@ public sealed partial class PlayerApp
             _ui.Tooltip(new Rectangle(bx + 340, row.Y + 9, 130, 38), Loc.T("player.difficulty"));
             if (_ui.Button("cx" + i, Loc.T("player.remove"), new Rectangle(row.X + row.Width - 104, row.Y + 9, 92, 38), ButtonStyle.Ghost))
             { _team.RemoveAt(i); break; }
-            rowY += 64;
+            rowY += 60;
         }
         if (_team.Count < 3 && _ui.Button("cadd", "+ " + Loc.T("player.addcompanion"), new Rectangle(panel.X + 16, rowY, 240, 42)))
         {
@@ -111,27 +125,19 @@ public sealed partial class PlayerApp
         }
 
         // AI players and options
-        var right = new Rectangle(c.X, panel.Y + panel.Height + 22, MathF.Min(980, c.Width), 150);
+        var right = new Rectangle(c.X, panel.Y + panel.Height + 14, pw, 124);
         _ui.Panel(right, fill: Theme.Alpha(Theme.MalamDeep, 0.84f));
-        _ui.Eyebrow(Loc.T("player.aiplayers"), right.X + 22, right.Y + 18);
+        _ui.Eyebrow(Loc.T("player.aiplayers"), right.X + 22, right.Y + 14);
         float ap = _aiPlayers;
-        if (_ui.Slider("aip", Loc.T("player.aiplayerscount"), new Rectangle(right.X + 22, right.Y + 44, 300, 40), ref ap, 0, 6, "0")) _aiPlayers = (int)MathF.Round(ap);
-        if (_ui.Button("aid", $"{Loc.T("player.difficulty")}: {Loc.T(AiNames.Key(_aiDifficulty))}", new Rectangle(right.X + 350, right.Y + 46, 220, 38), ButtonStyle.Chip))
+        if (_ui.Slider("aip", Loc.T("player.aiplayerscount"), new Rectangle(right.X + 22, right.Y + 36, 300, 40), ref ap, 0, 6, "0")) _aiPlayers = (int)MathF.Round(ap);
+        if (_ui.Button("aid", $"{Loc.T("player.difficulty")}: {Loc.T(AiNames.Key(_aiDifficulty))}", new Rectangle(right.X + 350, right.Y + 38, 220, 38), ButtonStyle.Chip))
             _aiDifficulty = (Difficulty)(((int)_aiDifficulty + 1) % 4);
         bool hasLlm = _llm.Selected?.HasKey == true;
         bool gen = _genDialogue && hasLlm;
-        if (_ui.Toggle("gen", Loc.T("settings.llm"), new Rectangle(right.X + 600, right.Y + 46, right.Width - 622, 38), ref gen)) { _genDialogue = gen; SaveSettings(); }
-        Theme.Text(Theme.Body, hasLlm ? Loc.T("player.llmready") : Loc.T("player.llmmissing"), right.X + 600, right.Y + 92, 12.5f, Theme.Alpha(Theme.Enamel, 0.6f));
-        Theme.Text(Theme.Body, Loc.T("player.aialways"), right.X + 22, right.Y + 112, 13, Theme.BlirikBright);
+        if (_ui.Toggle("gen", Loc.T("settings.llm"), new Rectangle(right.X + 600, right.Y + 38, right.Width - 622, 38), ref gen)) { _genDialogue = gen; SaveSettings(); }
+        Theme.Text(Theme.Body, hasLlm ? Loc.T("player.llmready") : Loc.T("player.llmmissing"), right.X + 600, right.Y + 82, 12.5f, Theme.Alpha(Theme.Enamel, 0.6f));
+        Theme.Text(Theme.Body, Loc.T("player.aialways"), right.X + 22, right.Y + 96, 13, Theme.BlirikBright);
 
-        float by = right.Y + right.Height + 24;
-        if (_ui.Button("go", Loc.T("menu.start") + "  ›", new Rectangle(c.X, by, 220, 48), ButtonStyle.Primary) || (Raylib.IsKeyPressed(KeyboardKey.Enter) && !_ui.KeyboardCaptured))
-        {
-            SaveSettings();
-            var scene = _pendingScene;
-            Go(() => StartGame(sel, scene), scene is null ? sel.Info.RouteCode : "UGC", (scene?.Name ?? sel.Info.Title.ToString()).ToUpperInvariant());
-        }
-        if (_ui.Button("back", Loc.T("menu.back"), new Rectangle(c.X + 234, by, 140, 48), ButtonStyle.Ghost)) Go(_pendingScene is null ? Screen.Home : Screen.Discover);
     }
 
     // ================================================================== online connect
@@ -162,34 +168,44 @@ public sealed partial class PlayerApp
     private void DrawSettings(Rectangle c)
     {
         Theme.Text(Theme.Display, Loc.T("menu.settings").ToUpperInvariant(), c.X, c.Y, 44, Theme.Enamel);
-        var p = new Rectangle(c.X, c.Y + 80, MathF.Min(720, c.Width), 526);
+        // Two columns keep the panel short enough for 640 px tall windows, so "Back" is never pushed off-screen.
+        float pw = MathF.Min(1080, c.Width);
+        var p = new Rectangle(c.X, c.Y + 74, pw, 316);
         _ui.Panel(p, fill: Theme.Alpha(Theme.MalamDeep, 0.84f));
-        float y = p.Y + 24, x = p.X + 24, w = p.Width - 48;
+        float colW = (pw - 72) / 2;
+        float x = p.X + 24, y = p.Y + 22, w = colW;
+
+        // left: display and controls
         _ui.Eyebrow(Loc.T("player.display"), x, y); y += 24;
-        if (_ui.Button("slang", Loc.T("menu.language"), new Rectangle(x, y, 300, 40), ButtonStyle.Chip)) { AudioEngine.Play(SoundIds.UiClick, 0.45f); Loc.Toggle(); }
-        y += 54;
+        if (_ui.Button("slang", Loc.T("menu.language"), new Rectangle(x, y, MathF.Min(300, w), 40), ButtonStyle.Secondary)) { AudioEngine.Play(SoundIds.UiClick, 0.45f); Loc.Toggle(); }
+        y += 52;
         float volPct = _volume * 100f;
         if (_ui.Slider("svol", Loc.T("settings.volume"), new Rectangle(x, y, w, 40), ref volPct, 0f, 100f, "0'%'"))
         {
             _volume = Math.Clamp(volPct / 100f, 0f, 1f);
             AudioEngine.MasterVolume = _volume;
         }
-        y += 56;
+        y += 54;
         bool rm = _reduceMotion;
         if (_ui.Toggle("srm", Loc.T("settings.reducemotion"), new Rectangle(x, y, w, 40), ref rm)) { _reduceMotion = rm; Ui.ReduceMotion = rm; if (_game is not null) _game.Camera.ReduceMotion = rm; }
-        y += 52;
+        y += 50;
         if (_ui.Slider("sui", Loc.T("settings.uiscale"), new Rectangle(x, y, w, 40), ref _uiScale, 0.8f, 1.4f)) Theme.Scale = _uiScale;
-        y += 56;
+        y += 54;
         if (_ui.Slider("smouse", Loc.T("player.mouse"), new Rectangle(x, y, w, 40), ref _sensitivity, 0.0015f, 0.01f, "0.0000") && _game is not null) _game.MouseSensitivity = _sensitivity;
-        y += 64;
+
+        // right: AI and graphics
+        x = p.X + 48 + colW; y = p.Y + 22;
         _ui.Eyebrow(Loc.T("player.ai"), x, y); y += 24;
         bool gen = _genDialogue;
         if (_ui.Toggle("sgen", Loc.T("settings.llm"), new Rectangle(x, y, w, 40), ref gen)) _genDialogue = gen;
-        y += 46;
-        _ui.Paragraph(Loc.T("player.llmexplain"), new Rectangle(x, y, w, 60), 13.5f);
-        y += 64;
-        Theme.Text(Theme.Mono, $"{Loc.T("settings.quality")}: {_assets.Quality}  ·  --quality low|medium|high", x, y, 13, Theme.Alpha(Theme.Enamel, 0.55f));
-        if (_ui.Button("sdone", Loc.T("menu.back"), new Rectangle(c.X, p.Y + p.Height + 24, 160, 46), ButtonStyle.Primary))
+        y += 48;
+        _ui.Paragraph(Loc.T("player.llmexplain"), new Rectangle(x, y, w, 80), 13.5f);
+        y += 96;
+        _ui.Eyebrow(Loc.T("settings.quality"), x, y); y += 24;
+        Theme.Text(Theme.Mono, $"{_assets.Quality}  ·  --quality low|medium|high", x, y, 13, Theme.Alpha(Theme.Enamel, 0.6f));
+
+        if (_ui.Button("sdone", Loc.T("menu.back"), new Rectangle(c.X, p.Y + p.Height + 20, 160, 46), ButtonStyle.Primary)
+            || (Raylib.IsKeyPressed(KeyboardKey.Escape) && !_ui.KeyboardCaptured && _screen == Screen.Settings))
         {
             SaveSettings();
             _screen = _settingsReturn;

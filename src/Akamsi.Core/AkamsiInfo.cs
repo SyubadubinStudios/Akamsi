@@ -5,7 +5,7 @@ public static class AkamsiInfo
 {
     public const string ProductName = "Akamsi";
     public const string ProductLongName = "Akamsi — Anak Kampung Sini";
-    public const string Version = "0.1.0";
+    public const string Version = "0.2.1";
     public const string Creator = "Ariana Mischa Fadhila";
     public const string Studio = "Syubadubin Studios";
     public const string GameDesigner = "Raihanna Feyza Jasmine";
