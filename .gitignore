@@ -438,7 +438,9 @@ native/**/target/
 /dist/
 # Local tooling history
 GptImageFlare_History.json
+*_History.json
 *.blend1
+assets/models/rodin_raw/
 # Never commit keys
 *testkey*.txt
 *ApiKey*.txt

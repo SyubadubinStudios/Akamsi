@@ -39,6 +39,8 @@ public sealed unsafe class CharacterRig(RenderAssets assets)
 
     public void Draw(in Appearance a, in CharacterBody body, in Transform t, float time, int seed, float highlight = 0f, float alpha = 1f)
     {
+        if (TryDrawRodin(a, body, t, time, seed, highlight, alpha))
+            return;
         if (a.IsGhost && a.Outfit == OutfitStyle.Shroud)
         {
             DrawPocong(a, body, t, time, seed, highlight, alpha);
@@ -433,6 +435,96 @@ public sealed unsafe class CharacterRig(RenderAssets assets)
         }
         Vector3 cloth = new(0.93f, 0.92f, 0.88f);
         Draw(assets.UnitCapsule, S(0.62f, 1.9f, 0.55f) * T(0, 0.95f, 0) * root, cloth, alpha);
+    }
+
+    /// <summary>Draws a full-textured, skeletally animated Rodin 3D GLB character when available for this archetype.</summary>
+    private bool TryDrawRodin(in Appearance a, in CharacterBody body, in Transform t, float time, int seed, float highlight, float alpha)
+    {
+        if (assets.RodinChars.Count == 0) return false;
+        string? key = ResolveRodinKey(a);
+        if (key is null || !assets.RodinChars.TryGetValue(key, out var rc)) return false;
+
+        // Pick best matching baked skeletal animation clip (Idle / Walk / Run / Cheer / Pray)
+        int animIdx = rc.IdleAnim;
+        float speed = body.AnimSpeed01;
+        if (body.Emote is Emotes.Pray or Emotes.Istilam && rc.PrayAnim >= 0) animIdx = rc.PrayAnim;
+        else if (body.Emote is Emotes.Wave or Emotes.Cheer or Emotes.Laugh or Emotes.Panic && rc.CheerAnim >= 0) animIdx = rc.CheerAnim;
+        else if (speed > 0.65f && rc.RunAnim >= 0) animIdx = rc.RunAnim;
+        else if (speed > 0.08f && rc.WalkAnim >= 0) animIdx = rc.WalkAnim;
+
+        if (animIdx >= 0 && animIdx < rc.AnimCount)
+        {
+            int fc = Math.Max(1, rc.Anims[animIdx].FrameCount);
+            float cycle = (animIdx == rc.WalkAnim || animIdx == rc.RunAnim)
+                ? (body.AnimPhase / MathF.Tau)
+                : (time * (animIdx == rc.CheerAnim ? 1.3f : 0.45f) + seed * 0.17f);
+            cycle -= MathF.Floor(cycle);
+            int frame = Math.Clamp((int)(cycle * fc), 0, fc - 1);
+            if (rc.LastAnim != animIdx || rc.LastFrame != frame)
+            {
+                Raylib.UpdateModelAnimation(rc.Model, rc.Anims[animIdx], frame);
+                rc.LastAnim = animIdx;
+                rc.LastFrame = frame;
+            }
+        }
+
+        // Body-shape & folklore proportional scaling (skip double-scaling pre-sized Rodin models!)
+        bool preSized = key is "rodin_buto_ijo" or "rodin_bocah" or "rodin_pocong" or "rodin_lelembut" or "rodin_kuntilanak" or "rodin_bang_jago" or "rodin_pak_rt" or "rodin_empu_blangkon" or "rodin_hansip";
+        float h = preSized ? 1.0f : a.Body switch { BodyShape.Child => 0.78f, BodyShape.Tall => 1.07f, BodyShape.Elder => 0.95f, _ => 1.0f };
+        float w = preSized ? 1.0f : a.Body switch { BodyShape.Stout => 1.12f, BodyShape.Slim => 0.93f, BodyShape.Child => 0.88f, _ => 1.0f };
+        float hover = a.IsGhost && a.Outfit != OutfitStyle.Shroud ? (0.28f + MathF.Sin(time * 2.0f + seed) * 0.12f) : 0f;
+        float hop = a.IsGhost && a.Outfit == OutfitStyle.Shroud ? MathF.Abs(MathF.Sin(body.AnimPhase * 1.15f)) * 0.34f * MathF.Min(1f, speed * 3f + 0.22f) : 0f;
+
+        var root = S(w, h, w) * Matrix4x4.CreateRotationY(body.Yaw) * T(t.Position + new Vector3(0, hover + hop, 0));
+        float hlMul = 1f + highlight * 0.25f;
+        var tint = new Color(
+            (byte)Math.Clamp(hlMul * 255, 0, 255),
+            (byte)Math.Clamp(hlMul * 255, 0, 255),
+            (byte)Math.Clamp(hlMul * 255, 0, 255),
+            (byte)Math.Clamp(alpha * 255, 0, 255));
+
+        var mMat = Matrix4x4.Transpose(root);
+        for (int mi = 0; mi < rc.Model.MeshCount; mi++)
+        {
+            int matIdx = rc.Model.MeshMaterial[mi];
+            var mat = rc.Model.Materials[matIdx];
+            mat.Maps[(int)MaterialMapIndex.Albedo].Color = tint;
+            Raylib.DrawMesh(rc.Model.Meshes[mi], mat, mMat);
+        }
+
+        // Attach wearable Keris Pusaka at waist for Nusantara hero & Empu Sora
+        if (a.Accessory == 10 && key is "rodin_player" or "rodin_empu_blangkon")
+            DrawPart("char_acc_keris", S(w, h, w) * T(0, 0.90f * h, 0) * Matrix4x4.CreateRotationY(body.Yaw) * T(t.Position), Vector3.One * hlMul, alpha);
+        // Attach Pendekar headband only if dedicated rodin_pendekar isn't loaded
+        if (a.Accessory == 8 && key == "rodin_player")
+            DrawPart("char_acc_ikat_kepala", S(h * 1.08f) * T(0, 1.54f * h, 0) * Matrix4x4.CreateRotationY(body.Yaw) * T(t.Position), a.Accent * hlMul, alpha);
+        return true;
+    }
+
+    private string? ResolveRodinKey(in Appearance a)
+    {
+        if (a.Outfit == OutfitStyle.ButoIjo) return Has("rodin_buto_ijo");
+        if (a.Outfit == OutfitStyle.Spirit) return Has("rodin_lelembut");
+        if (a.IsGhost && a.Outfit == OutfitStyle.Shroud) return Has("rodin_pocong");
+        if (a.IsGhost && a.Outfit == OutfitStyle.WhiteDress) return Has("rodin_kuntilanak");
+        if (a.Outfit == OutfitStyle.Ihram) return Has("rodin_jamaah_ihram");
+        if (!a.IsGhost && a.Outfit == OutfitStyle.WhiteDress) return Has("rodin_jamaah_muslimah");
+        if (a.Outfit == OutfitStyle.Uniform && a.Accessory == 6) return Has("rodin_ppih");
+        if (a.Outfit == OutfitStyle.Uniform && a.HairStyle == HairStyle.Hijab) return Has("rodin_ranger_f") ?? Has("rodin_companion_f");
+        if (a.Accessory == 9) return Has("rodin_bang_jago");
+        if (a.Accessory == 8) return Has("rodin_pendekar") ?? Has("rodin_player");
+        if (a.HairStyle == HairStyle.Blangkon) return Has("rodin_empu_blangkon");
+        if (a.Body == BodyShape.Child) return Has("rodin_bocah");
+        if (a.Outfit == OutfitStyle.Apron || a.Accessory == 3) return Has("rodin_abang_bakso");
+        if (a.Outfit == OutfitStyle.Uniform) return Has("rodin_hansip");
+        if (a.HairStyle == HairStyle.Peci && a.Outfit == OutfitStyle.Batik) return Has("rodin_pak_rt");
+        if (a.Outfit is OutfitStyle.Kebaya or OutfitStyle.Sarong && a.HairStyle is HairStyle.Bun or HairStyle.Hijab) return Has("rodin_ibu_kebaya") ?? Has("rodin_companion_f");
+        if (a.HairStyle is HairStyle.Hijab or HairStyle.Long or HairStyle.Bun) return Has("rodin_companion_f");
+        // Player default look (bright golden jacket + spiky hair!)
+        if (a.Outfit == OutfitStyle.Jacket && a.HairStyle == HairStyle.Spiky && a.Body == BodyShape.Average) return Has("rodin_player");
+        return Has("rodin_companion_m");
+
+        string? Has(string k) => assets.RodinChars.ContainsKey(k) ? k : null;
     }
 
     private void DrawLegacyFallback(in Appearance a, in CharacterBody body, in Transform t, float time, int seed, float highlight, float alpha)

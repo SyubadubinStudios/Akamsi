@@ -46,9 +46,9 @@ publish() {
     dotnet publish "$ROOT/$app" -c Release -r "$rid" --self-contained true -o "$dir" --nologo -v q \
       -p:DebugType=None -p:DebugSymbols=false -p:AkamsiSkipNative=true -p:SatelliteResourceLanguages=en
   done
-  # assets (Blender master files stay in the repo; the game loads the baked .akmesh meshes)
+  # assets (Blender master files and raw Rodin downloads stay local; the game loads baked .akmesh and optimized rodin_*.glb)
   mkdir -p "$dir/assets"
-  (cd "$ROOT/assets" && tar --exclude='*.blend' --exclude='*.blend1' -cf - .) | (cd "$dir/assets" && tar -xf -)
+  (cd "$ROOT/assets" && tar --exclude='*.blend' --exclude='*.blend1' --exclude='models/rodin_raw' -cf - .) | (cd "$dir/assets" && tar -xf -)
   cp "$ROOT/LICENSE" "$dir/LICENSE.txt" 2>/dev/null || true
   cp "$DEPLOY/common/CREDITS.txt" "$dir/CREDITS.txt"
   cp "$DEPLOY/common/README-INSTALL.txt" "$dir/README.txt"

@@ -462,7 +462,7 @@ public sealed unsafe class WorldRenderer : IDisposable
         _lights.Sort((a, b) => a.Dist.CompareTo(b.Dist));
         Stats.Lights = Math.Min(8, _lights.Count);
         float nightBoost = 0.25f + (1 - env.Daylight) * 0.75f;
-        foreach (var (shader, locs) in new[] { (_a.Lit, _a.Locs), (_a.LitInstanced, _a.InstLocs) })
+        foreach (var (shader, locs) in new[] { (_a.Lit, _a.Locs), (_a.LitInstanced, _a.InstLocs), (_a.CharTextured, _a.CharTexturedLocs) })
         {
             Raylib.SetShaderValue(shader, locs.ViewPos, Camera.Position, ShaderUniformDataType.Vec3);
             Raylib.SetShaderValue(shader, locs.SunDir, env.SunDirection, ShaderUniformDataType.Vec3);

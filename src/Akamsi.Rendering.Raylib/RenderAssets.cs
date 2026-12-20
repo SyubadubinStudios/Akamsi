@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Runtime.InteropServices;
 using Akamsi.Core;
 using Akamsi.Engine.Scene;
 using Raylib_cs;
@@ -7,11 +8,22 @@ namespace Akamsi.Rendering;
 
 public enum QualityLevel { Low, Medium, High }
 
-/// <summary>Owns GPU resources: shaders, Blender-crafted prefab meshes, sculpted character rig meshes, and unit primitives.</summary>
+/// <summary>Full-textured, skeletally rigged &amp; animated Rodin 3D GLB character asset.</summary>
+public sealed unsafe class RodinCharacterAsset
+{
+    public Model Model;
+    public ModelAnimation* Anims;
+    public int AnimCount;
+    public int IdleAnim = -1, WalkAnim = -1, RunAnim = -1, CheerAnim = -1, PrayAnim = -1;
+    public int LastAnim = -1, LastFrame = -1;
+}
+
+/// <summary>Owns GPU resources: shaders, Blender-crafted prefab meshes, sculpted character rig meshes, Rodin 3D animated GLB characters, and unit primitives.</summary>
 public sealed unsafe class RenderAssets : IDisposable
 {
     public Shader Lit;           // per-object
     public Shader LitInstanced;  // instanced
+    public Shader CharTextured;  // full-textured & animated Rodin 3D GLB characters
     public Shader Sky;           // procedural Rayleigh/Mie sky, sun, volumetric-style clouds, moon & stars
     public Shader Water;         // living rippling water & celestial cloud sea
     public Shader PostFx;
@@ -22,9 +34,11 @@ public sealed unsafe class RenderAssets : IDisposable
     public Mesh[] PrefabMeshes = [];
     public float[] PrefabRadius = [];
     public readonly Dictionary<string, Mesh> CharMeshes = new(StringComparer.Ordinal);
+    public readonly Dictionary<string, RodinCharacterAsset> RodinChars = new(StringComparer.Ordinal);
     public Mesh UnitSphere, UnitCapsule, UnitCapsuleLong, UnitRoundBox, UnitCylinder, UnitCone, UnitDisc;
     public readonly ShaderLocs Locs;
     public readonly ShaderLocs InstLocs;
+    public readonly ShaderLocs CharTexturedLocs;
     public readonly SkyShaderLocs SkyLocs;
     public readonly WaterShaderLocs WaterLocs;
     public int PostResLoc, PostVignetteLoc, PostWarmthLoc, PostSatLoc;
@@ -54,6 +68,7 @@ public sealed unsafe class RenderAssets : IDisposable
         string dir = AkamsiPaths.Asset("shaders");
         Lit = Raylib.LoadShader(Path.Combine(dir, "stylized.vs"), Path.Combine(dir, "stylized.fs"));
         LitInstanced = Raylib.LoadShader(Path.Combine(dir, "stylized_instanced.vs"), Path.Combine(dir, "stylized.fs"));
+        CharTextured = Raylib.LoadShader(Path.Combine(dir, "char_textured.vs"), Path.Combine(dir, "char_textured.fs"));
         Sky = Raylib.LoadShader(null, Path.Combine(dir, "sky.fs"));
         Water = Raylib.LoadShader(Path.Combine(dir, "stylized.vs"), Path.Combine(dir, "water.fs"));
         PostFx = Raylib.LoadShader(null, Path.Combine(dir, "postfx.fs"));
@@ -62,12 +77,15 @@ public sealed unsafe class RenderAssets : IDisposable
         Raylib.UnloadImage(img1x1);
         Lit.Locs[(int)ShaderLocationIndex.MatrixModel] = Raylib.GetShaderLocation(Lit, "matModel");
         Lit.Locs[(int)ShaderLocationIndex.MatrixNormal] = Raylib.GetShaderLocation(Lit, "matNormal");
+        CharTextured.Locs[(int)ShaderLocationIndex.MatrixModel] = Raylib.GetShaderLocation(CharTextured, "matModel");
+        CharTextured.Locs[(int)ShaderLocationIndex.MatrixNormal] = Raylib.GetShaderLocation(CharTextured, "matNormal");
         Water.Locs[(int)ShaderLocationIndex.MatrixModel] = Raylib.GetShaderLocation(Water, "matModel");
         Water.Locs[(int)ShaderLocationIndex.MatrixNormal] = Raylib.GetShaderLocation(Water, "matNormal");
         LitInstanced.Locs[(int)ShaderLocationIndex.MatrixMvp] = Raylib.GetShaderLocation(LitInstanced, "mvp");
         LitInstanced.Locs[(int)ShaderLocationIndex.MatrixModel] = Raylib.GetShaderLocationAttrib(LitInstanced, "instanceTransform");
         Locs = Resolve(Lit);
         InstLocs = Resolve(LitInstanced);
+        CharTexturedLocs = Resolve(CharTextured);
         WaterLocs = new WaterShaderLocs
         {
             ViewPos = Raylib.GetShaderLocation(Water, "uViewPos"),
@@ -137,7 +155,7 @@ public sealed unsafe class RenderAssets : IDisposable
             PrefabMeshes[i] = mb.Upload();
         }
 
-        // Load Blender-sculpted character rig meshes
+        // Load Blender-sculpted character rig meshes & full-textured animated Rodin 3D GLB characters
         string charModelDir = AkamsiPaths.Asset("models", "characters");
         if (Directory.Exists(charModelDir))
         {
@@ -146,6 +164,32 @@ public sealed unsafe class RenderAssets : IDisposable
                 string key = Path.GetFileNameWithoutExtension(file);
                 if (AkMeshLoader.TryLoad(file, out var cm, out _))
                     CharMeshes[key] = cm;
+            }
+            foreach (string file in Directory.EnumerateFiles(charModelDir, "rodin_*.glb"))
+            {
+                string key = Path.GetFileNameWithoutExtension(file);
+                var model = Raylib.LoadModel(file);
+                if (model.MeshCount <= 0) { Raylib.UnloadModel(model); continue; }
+                for (int m = 0; m < model.MaterialCount; m++)
+                {
+                    model.Materials[m].Shader = CharTextured;
+                    if (model.Materials[m].Maps[(int)MaterialMapIndex.Albedo].Texture.Id == 0)
+                        model.Materials[m].Maps[(int)MaterialMapIndex.Albedo].Texture = WhiteTex;
+                }
+                int animCount = 0;
+                var anims = Raylib.LoadModelAnimations(file, ref animCount);
+                var rc = new RodinCharacterAsset { Model = model, Anims = anims, AnimCount = animCount };
+                for (int ai = 0; ai < animCount; ai++)
+                {
+                    string aname = Marshal.PtrToStringUTF8((IntPtr)anims[ai].Name) ?? "";
+                    if (aname.Equals("Idle", StringComparison.OrdinalIgnoreCase)) rc.IdleAnim = ai;
+                    else if (aname.Equals("Walk", StringComparison.OrdinalIgnoreCase)) rc.WalkAnim = ai;
+                    else if (aname.Equals("Run", StringComparison.OrdinalIgnoreCase)) rc.RunAnim = ai;
+                    else if (aname.Equals("Cheer", StringComparison.OrdinalIgnoreCase)) rc.CheerAnim = ai;
+                    else if (aname.Equals("Pray", StringComparison.OrdinalIgnoreCase)) rc.PrayAnim = ai;
+                }
+                if (rc.IdleAnim < 0 && animCount > 0) rc.IdleAnim = 0;
+                RodinChars[key] = rc;
             }
         }
 
@@ -156,7 +200,7 @@ public sealed unsafe class RenderAssets : IDisposable
         UnitCylinder = Build(b => { b.SetPart(Matrix4x4.Identity, Vector3.One, 0, 0.6f); b.Cylinder(16); });
         UnitCone = Build(b => { b.SetPart(Matrix4x4.Identity, Vector3.One, 0, 0.6f); b.Cylinder(16, true, 0f); });
         UnitDisc = Build(b => { b.SetPart(Matrix4x4.Identity, Vector3.One, 0, 0.9f); b.Disc(28); });
-        Log.Info("Render", $"Loaded {loadedBlenderPrefabs}/{prefabs.Count} Blender prefab meshes and {CharMeshes.Count} character meshes (quality {quality}).");
+        Log.Info("Render", $"Loaded {loadedBlenderPrefabs}/{prefabs.Count} Blender prefab meshes, {CharMeshes.Count} character parts, and {RodinChars.Count} Rodin 3D GLB characters (quality {quality}).");
     }
 
     private static Mesh Build(Action<MeshBuilder> build)
@@ -189,10 +233,17 @@ public sealed unsafe class RenderAssets : IDisposable
         foreach (var m in PrefabMeshes) Raylib.UnloadMesh(m);
         foreach (var m in CharMeshes.Values) Raylib.UnloadMesh(m);
         CharMeshes.Clear();
+        foreach (var rc in RodinChars.Values)
+        {
+            if (rc.Anims != null && rc.AnimCount > 0) Raylib.UnloadModelAnimations(rc.Anims, rc.AnimCount);
+            Raylib.UnloadModel(rc.Model);
+        }
+        RodinChars.Clear();
         foreach (var m in new[] { UnitSphere, UnitCapsule, UnitCapsuleLong, UnitRoundBox, UnitCylinder, UnitCone, UnitDisc }) Raylib.UnloadMesh(m);
         Raylib.UnloadTexture(WhiteTex);
         Raylib.UnloadShader(Lit);
         Raylib.UnloadShader(LitInstanced);
+        Raylib.UnloadShader(CharTextured);
         Raylib.UnloadShader(Sky);
         Raylib.UnloadShader(Water);
         Raylib.UnloadShader(PostFx);
